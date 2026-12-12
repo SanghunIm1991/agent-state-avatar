@@ -258,6 +258,96 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - Piper: 以前の rhasspy/piper のライセンスと状態、lessac のコーパス（Blizzard 2013）の原文のライセンス、COMMERCIAL_USE.md の中身、日本語の声があるか。
 - Godot: ロゴ・アイコン・同梱素材の条件。
 
+## 3. 背景を透過した常駐ウィンドウ（表示の仕組み）
+
+元アイデアの分岐点 1・2（表示の場所・表示の仕組み）と「常駐による負荷と邪魔さ」に答えるため、5 候補（Electron・Tauri v2・Godot 4.x・tkinter・PySide6）を、公式の文書だけで調べた。調査日は 2026-12-12。主張ごとに出典の番号を付け、出典の文は自分の言葉で要約した（短い引用だけ「」で示す）。ページを読む道具が小さなモデルの要約で返すため、設定名・条件の細部は、実装の前に原文で再確認することを勧める。長いページ（Tauri の設定リファレンス・Qt の名前空間のページなど）は範囲を分けて読んだが、全部は読み切れていない。読めなかった点は 3-4 に回した。なお、ページの取得は目安の 30 回を超えた（約 40 回）。
+
+### 3-1. 一覧表
+
+| 候補 | (a) 背景の透過 | (b) 最前面 | (c) クリックの透過 | (d) 常駐向けの設定 | (e) 3D | (f) 外部からの状態の受け取り | (g) ランタイム・ライセンス |
+|---|---|---|---|---|---|---|---|
+| Electron | `transparent: true` と `frame: false`。リサイズ不可、DevTools を開くと透過しない。Windows ではシステムメニュー・タイトルバーのダブルクリックで最大化できない [35] | `alwaysOnTop`、`setAlwaysOnTop`（`level` は macOS・Windows 向け）[36] | 透明な部分は通らない [35]。全体は `setIgnoreMouseEvents`（`forward` は macOS・Windows）[36][37]。部分は、要素にカーソルが入るたびに切り替える例が公式にある [37] | `skipTaskbar`・`setSkipTaskbar`（macOS・Windows）、`app-region: drag` [36][37] | Chromium を同梱 [42]。`webPreferences` の `webgl`（WebGL を有効にする。既定は true）[36] | main プロセスは Node.js の全 API が使える [40]。HTTP・WebSocket・ファイル監視の個別の API は未確認 | 開発に Node.js（LTS 推奨）が要る。利用者は不要 [39]。MIT [38] |
+| Tauri v2 | `transparent`。Windows は `noRedirectionBitmap` で作成時の白いちらつきを避けられる [43]。`shadow` の注意あり [43] | `alwaysOnTop`・`setAlwaysOnTop` [43][44] | `setIgnoreCursorEvents`（カーソルのイベントの扱いを切り替える。範囲の記述なし）。部分の手段は未確認 [44] | `decorations`、`skipTaskbar`（Windows・Linux）、`data-tauri-drag-region` [43][44][46] | OS 側の webview を使う [51]。WebGL の記載は未確認 | `fs` プラグインの `watch`（Cargo の feature `watch` が要る）[50]。WebSocket プラグインはクライアント側 [49]。HTTP サーバーは未確認 | Rust・C++ Build Tools・WebView2。Node.js は JS のフロントエンドを使うときだけ [45]。MIT または MIT/Apache-2.0 [47] |
+| Godot 4.x | `Window.transparent` ＋ `Viewport.transparent_bg` ＋ プロジェクト設定 `per_pixel_transparency/allowed`。Windows 対応。GPU ドライバ等に依存 [52] | `always_on_top`（Windows 対応）[52] | `mouse_passthrough`（全体）、`mouse_passthrough_polygon`（部分）。Windows は領域の外が描かれない [52] | `borderless`、`unfocusable`。タスクバー非表示のフラグは確かめられず [52] | 3D のシーンの取り込みは glTF 2.0 を推奨 [56]。VRM は公式の読んだページに記載なし [55][56] | `WebSocketPeer`（サーバーは `TCPServer` と組み合わせ）[53] | ゲームにエンジンのコピーが入る [7]。MIT [7]。要件は [57] |
+| tkinter | `wm attributes -transparentcolor`（Windows）[58]。枠は `overrideredirect` [58] | `wm attributes -topmost`（全プラットフォーム）[58] | 公式の文書に記述なし（未確認）[58] | `overrideredirect`、`-toolwindow`（Windows）。ドラッグの手段は未確認 [58] | 3D の描画の手段は公式のページで確認できず（未確認）[59] | 標準ライブラリに `http.server`（本番向きでない警告あり）[62]。別スレッドからの Tk の呼び出しは失敗しうる [59] | Python 標準。Tcl/Tk は 8.5.12 以降、公式のバイナリは 9.0 を同梱 [59]。PSF License [60]、Tcl/Tk License [61] |
+| PySide6 | `WA_TranslucentBackground`。Windows は `FramelessWindowHint` も要る [63] | `WindowStaysOnTopHint` [63] | `WindowTransparentForInput`（ウィンドウ全体）、`WA_TransparentForMouseEvents`（ウィジェット）[63]。部分の領域指定は未確認 | `FramelessWindowHint`、`Tool`、`WindowDoesNotAcceptFocus`（Windows ではタスクバーに出なくなる）[63] | Qt Quick 3D があるが GPL v3 または商用 [65][67]。PySide6 からの使用は未確認 | Qt WebSockets の `QWebSocketServer` [64]、`QFileSystemWatcher` [66]。PySide6 での提供は未確認 | Qt のモジュールは LGPL v3・GPL v3・商用 [67]。PySide6 自身のライセンスと必要な Python の版は未確認 [68] |
+
+(h) 負荷・配布の大きさについて公式が述べていることは、候補ごとの詳細に書いた。
+
+### 3-2. 候補ごとの詳細
+
+#### Electron
+- **(a) 透過**: `BrowserWindow` の `transparent` を `true` にする。公式の例は `frame: false` と `resizable: false` も指定する。制約は、透明な部分のクリックは通らない、リサイズできない、`resizable` を `true` にすると透過が壊れることがある、DevTools を開いている間は透過しない、の 4 点。Windows に固有の制約は、透過のウィンドウをシステムメニューやタイトルバーのダブルクリックで最大化できないこと [35]。
+- **(b) 最前面**: `alwaysOnTop` と `setAlwaysOnTop(flag, level, relativeLevel)`。`level` は macOS・Windows 向けで、既定は `floating`。`floating` から `status` までは Windows でタスクバーより下、`pop-up-menu` 以上はその上に出る。Wayland は非対応 [36]。
+- **(c) クリックの透過**: 透明な部分が自動で通ることはない [35]。ウィンドウ全体は `setIgnoreMouseEvents(ignore, { forward })`。`forward` は macOS・Windows 向けで、マウスの動きをページへ渡して `mouseleave` などを起こす [36][37]。Windows では、より高い整合性レベルのウィンドウ（管理者権限のものなど）が前面に来ると、転送が一時的に止まる（UIPI）[36]。公式の例は、カーソルが特定の要素に入ったときだけ受け取り、出たら通す、という切り替えをする [37]。キャラクターの形だけを受け取る領域の指定そのものは、公式の記述を確認できなかった。
+- **(d) 常駐向け**: `skipTaskbar` / `setSkipTaskbar` は macOS・Windows [36]。枠なしウィンドウは CSS の `app-region: drag` で動かせる（`no-drag` で除外）。ドラッグ領域はポインタのイベントを無視するので、重なったボタンは反応しない [37]。`focusable` / `setFocusable` は macOS・Windows [36]。
+- **(e) 3D**: Electron は Chromium と Node.js を同梱すると公式が述べる [42]。レンダラーは Web の標準に沿って動く [40]。`BrowserWindow` の `webPreferences` に `webgl`（WebGL を有効にする。既定は `true`）がある [36]。
+- **(f) 状態の受け取り**: main プロセスは Node.js の API をすべて使える [40]。ファイル監視・HTTP・WebSocket の具体的な API の名前は、今回は確かめていない。
+- **(g) ランタイム・ライセンス**: プロジェクトを作るには Node.js（npm 付き。LTS を推奨）が要る。利用者の PC に Node.js は要らない [39]。ライセンスは MIT [38]。
+- **(h) 負荷・大きさ**: 公式の性能のページは、メモリ・CPU・ディスクの使用を減らす方法を述べるが、Electron 自体の基準値や配布物の大きさの数値は述べない [41]。
+
+#### Tauri（v2）
+- **(a) 透過**: ウィンドウ設定の `transparent`。Windows では、`noRedirectionBitmap` が透過のウィンドウを作るときの白いちらつきを避けるのに役立つ、と書かれている。`shadow` は、Windows で装飾のあるウィンドウでは `false` でも効かず影が常に付く。枠なしウィンドウで `true` にすると 1px の白い枠が付き、Windows 11 では角が丸くなる [43]。`macOSPrivateApi` は、透過の API を有効にする設定だったが、Tauri 2.12.1 以降は常に有効で何もしない [43]。
+- **(b) 最前面**: ウィンドウ設定の `alwaysOnTop` と、JS の `setAlwaysOnTop`（権限 `core:window:allow-set-always-on-top` が要り、`core:window:default` には含まれない）。プラットフォーム別の注意の記載はない [43][44]。
+- **(c) クリックの透過**: JS の `setIgnoreCursorEvents(ignore)`（権限 `core:window:allow-set-ignore-cursor-events`）。プラットフォーム別の注意の記載はない。全体か部分かの範囲は書かれておらず、部分の領域を指定する仕組みは、読んだ範囲では確認できなかった [44]。ウィンドウのカスタマイズのページはクリックの透過に触れない [46]。
+- **(d) 常駐向け**: `decorations: false` で枠を消す。`skipTaskbar` は Windows・Linux でタスクバーのアイコンを隠す（JS の `setSkipTaskbar` は macOS で非対応）[43][44]。`data-tauri-drag-region` 属性で要素をドラッグの領域にでき、子の要素には継承されない。権限 `core:window:allow-start-dragging` が要る。公式は、タッチ・ペンの入力のためにこの属性の要素へ CSS の `app-region: drag` を付けることも示す [46]。`focusable` の設定もある [43]。
+- **(e) 3D**: Tauri は OS の webview を使う [51]。WebGL を使えるという記載は、読んだページに無かった（未確認）。
+- **(f) 状態の受け取り**: `fs` プラグインの `watch`（待ってまとめる）と `watchImmediate`（すぐ通知）で、ファイル・フォルダの変更を監視できる。Cargo の feature `watch` が要る [50]。WebSocket プラグインはクライアントとして外へつなぐもので、自分でサーバーにはならない [49]。ローカルホストの HTTP サーバーを立てる公式の手段は、今回は確かめていない。
+- **(g) ランタイム・ライセンス**: Windows では、Microsoft C++ Build Tools、WebView2（Windows 10 1803 以降と新しい版は同梱済み）、Rust（MSVC のツールチェイン）が要る。Node.js は JavaScript のフロントエンドを使うときだけ。MSI を作るときは VBSCRIPT の機能も要る [45]。リポジトリは「MIT、または場合により MIT/Apache 2.0」と書く。ロゴだけは CC-BY-NC-ND [47]。
+- **(h) 負荷・大きさ**: 公式は、Tauri は既定で非常に小さなバイナリを作ると述べ、`lto`・`opt-level`・`strip` などでさらに縮める方法を載せる。実行時のメモリの記述は無い [48]。OS の webview を使うので小さい、とも述べる [51]。
+
+#### Godot（4.x）
+- **(a) 透過**: `Window` の `transparent`（既定 `false`）は、背景を透明にできるようにする。Linux・macOS・Windows 向けだが、GPU のドライバ・ディスプレイ・コンポジターに依存する。プロジェクト設定の `display/window/per_pixel_transparency/allowed` が `false` だと効かず、`Viewport.transparent_bg` が `false` でも効かない [52]。`display/window/size/transparent` などの設定の既定値は `false` [54]。レンダラー別の制限の記述は、確かめられなかった。
+- **(b) 最前面**: `always_on_top`（Linux の X11・macOS・Windows・埋め込みウィンドウ）。`transient` が有効だと効かない。全画面のウィンドウでは無視される [52]。
+- **(c) クリックの透過**: `mouse_passthrough`（真にするとマウスのイベントが下のウィンドウへ通る。ネイティブのウィンドウだけで有効で、埋め込みウィンドウには効かない。Windows 対応）。`mouse_passthrough_polygon` は、マウスを受ける多角形の領域を指定し、外は通る。**Windows では、領域の外が描かれない**（Linux X11・macOS では描かれる）[52]。
+- **(d) 常駐向け**: `borderless`（Windows 対応。全画面では無視）、`unfocusable`（フォーカスを受けない。マウスのクリック以外の入力を無視する。Windows 対応）[52]。`popup_window` はウィンドウの一覧に別ウィンドウとして出ない、と書かれているが、タスクバーから隠すための設定としての記述は確認できなかった。`popup_wm_hint` は Linux の Wayland だけ [52]。
+- **(e) 3D**: Godot は 3D シーンの取り込みを持つ。対応の形式は glTF 2.0（`.gltf`・`.glb`、推奨）、`.blend`（ローカルの Blender で glTF に変換）、DAE、OBJ、FBX（4.3 以降は ufbx）[56]。VRM は、読んだ取り込みの 2 つのページのどちらにも出てこない [55][56]。つまり、VRM を公式の機能として読み込める、という記述は確認できなかった（公式以外のアドオンの有無は調べていない）。
+- **(f) 状態の受け取り**: `WebSocketPeer` がクライアントとサーバーの両方の例に使われる。専用の WebSocket のサーバーのクラスは無く、サーバーは `TCPServer` で待ち受けて `accept_stream()` に渡す。HTTP のサーバーのクラスは、そのページに記載がない [53]。
+- **(g) ランタイム・ライセンス**: エンジン自体が MIT [7]。書き出したプロジェクトの要件（Windows 10 以降。最小は Compatibility なら OpenGL 3.3 か Direct3D 11、RAM 2GB、ストレージ 150MB 程度、いずれも簡単なプロジェクトの基準）[57]。
+- **(h) 負荷・大きさ**: 公式は上の要件を、簡単なプロジェクトの基準として示し、低性能の機器で試すよう勧める。常駐時の負荷の数値は述べない [57]。
+
+#### tkinter
+- **(a) 透過**: `wm attributes` の `-transparentcolor`（Windows 向け）が、透明にする色を指定する。空文字（既定）は透明色なし [58]。`-alpha`（全プラットフォーム）はウィンドウ全体の半透明で、0.0 が完全に透明 [58]。枠は `wm overrideredirect` で消せる（ウィンドウマネージャーが無視する。変更は、最初に表示するとき、または非表示から戻すときにだけ確実に効く）[58]。
+- **(b) 最前面**: `wm attributes -topmost`（全プラットフォーム）[58]。
+- **(c) クリックの透過**: 読んだ範囲の公式の文書（Tcl/Tk の `wm`）に記述は無い（未確認）[58]。
+- **(d) 常駐向け**: `-toolwindow`（Windows。MSDN の定義の toolwindow 形式）[58]。タスクバーに出さない・枠なしで動かす、などの手段は、公式の文書から確かめられなかった（未確認）。
+- **(e) 3D**: 読んだ `tkinter` のページに、3D の描画の記述は無かった（`Canvas` に少し触れるだけで、ページは全部は読めていない）（未確認）[59]。
+- **(f) 状態の受け取り**: 標準ライブラリの `http.server`（`HTTPServer`・`ThreadingHTTPServer`）で HTTP のサーバーを立てられる。ただし公式は「本番向きではない。基本的な安全の確認しかない」と警告する [62]。Tk は単一スレッドで、イベントのループを回しているスレッド以外からの `tkinter` の呼び出しは失敗しうるので、長い処理は `after` のタイマーで分けるか別スレッドで行う、と述べる [59]。
+- **(g) ランタイム・ライセンス**: Python 標準のモジュール。Tcl/Tk は 8.5.12 以降が必要で、公式のバイナリは Tcl/Tk 9.0 を同梱する [59]。Python は PSF License v2 [60]。Tcl/Tk は、どんな目的でも使え、配布・改変でき、著作権表示を残す条件の「Tcl/Tk License Terms」[61]。
+- **(h) 負荷・大きさ**: 公式の記述は確認できなかった。
+
+#### Qt for Python（PySide6）
+- **(a) 透過**: `Qt::WA_TranslucentBackground` が、ウィジェットにアルファチャンネルを与えて透明な部分を見せる。**Windows では `Qt::FramelessWindowHint` のウィンドウフラグも要る**。表示した後での切り替えは、すべての環境では対応していない [63]。
+- **(b) 最前面**: `Qt::WindowStaysOnTopHint`。一部の X11 のウィンドウマネージャーでは、`X11BypassWindowManagerHint` も要る [63]。
+- **(c) クリックの透過**: `Qt::WindowTransparentForInput` はウィンドウを出力専用にし、入力が通る。`Qt::WA_TransparentForMouseEvents` はウィジェットとその子の上でマウスのイベントが下へ通る（既定は無効）[63]。形に合わせた部分の領域の指定は、読んだページに無かった。
+- **(d) 常駐向け**: `Qt::FramelessWindowHint`（枠なし）、`Qt::Tool`（小さなツールウィンドウ）、`Qt::WindowDoesNotAcceptFocus`（フォーカスを受けない。**Windows ではタスクバーに出なくなる**）、`Qt::WA_ShowWithoutActivating`（アクティブにせず表示）[63]。枠なしでドラッグして動かす公式の手段は、確かめていない。
+- **(e) 3D**: Qt Quick 3D は、Qt Quick の上の 3D の API（glTF の資料のガイドあり）。商用ライセンス、または GPL v3 で提供される。読んだページは PySide6 に触れない（C++・QML の説明）[65]。ほかの Qt のモジュールは LGPL v3 だが、Qt Quick 3D など一部は GPL v3 だと公式が述べる [67]。
+- **(f) 状態の受け取り**: `QWebSocketServer`（Qt WebSockets モジュール）は WebSocket のサーバーを実装する [64]。`QFileSystemWatcher` はファイル・フォルダの変更を通知し、同時に監視できる数に OS 依存の上限がありうる [66]。どちらも PySide6 から使えるかは、公式のページで確かめていない。
+- **(g) ランタイム・ライセンス**: 公式のソースの README は、Qt 6.11 以降では Python 3.10 以降に対応すると書く（これはソースからビルドする文脈の記述）[68]。Qt のモジュールは、商用、LGPL v3、または GPL v3 のいずれか [67]。LGPL の配布の義務は、読んだページに書かれていない [67]。PySide6 パッケージ自身のライセンスは確かめられなかった。
+- **(h) 負荷・大きさ**: 公式の記述は確認できなかった。
+
+### 3-3. このプロジェクトの方針と照らした要点
+
+方針: 段階 3（3D・VRM）へ移しやすい、手元で完結する、公開できる。事実の整理にとどめ、選ぶ推奨はしない。
+
+- **透過・最前面・枠なしを、公式の設定で 5 候補ともできる**: ただし条件が違う。Qt は Windows で枠なしの指定が必須 [63]、Electron は透過のウィンドウでリサイズ不可・DevTools 中は透過しない [35]、Tauri は Windows で影・白い枠・白いちらつきの注意 [43]、Godot は 3 つの設定の組み合わせが要る [52]、tkinter は色を 1 色指定する方式（Windows）[58]。
+- **クリックの透過（作業の邪魔にならないために重要）**: 全体を通す手段は、Electron [36]・Godot [52]・PySide6 [63] にある。Tauri はカーソルのイベントを切り替える `setIgnoreCursorEvents` があるが、範囲の記述は無い [44]。**部分的に（キャラクターの上だけ受け、ほかは通す）**は、Godot が多角形で公式に持つ（Windows は領域外が描かれない）[52]。Electron は透明な部分が自動で通らず、要素ごとの切り替えの例がある [35][37]。Tauri・PySide6・tkinter は、部分の手段を確かめられなかった。
+- **3D（VRM）への移りやすさ**: Electron・Tauri は Web の描画（webview）で、元アイデアの案 A（three.js と three-vrm、調査②で MIT [17][19]）と同じ基盤にできる見込みがある。Electron は WebGL の設定（既定で有効）が公式にある [36]。Tauri の webview での WebGL の記載は、今回の公式のページで確かめていない。Godot は 3D のエンジンで、glTF は公式に取り込めるが、VRM は公式の読んだページに記載がない [56]。PySide6 は Qt Quick 3D があるが、GPL v3 または商用で、PySide6 からの使用は未確認 [65][67]。tkinter は 3D の手段を確認できなかった [59]。
+- **手元で完結するか**: 状態の受け取りは、Godot（WebSocket）[53]・PySide6 の Qt WebSockets [64]・tkinter の `http.server`（警告あり）[62]・Tauri の `fs` 監視 [50] がそれぞれ標準または公式にある。いずれも、受け付ける宛先をローカルに限る設計は設計者の責任になる（ファイルの受け渡しなら、ネットワークの待ち受けは要らない）。
+- **導入するもの・公開の条件**: Electron は開発に Node.js が要る [39]（このPCの Node.js は暫定の扱い。個別の確認が要る）。Tauri は Rust と C++ Build Tools [45]。Godot は実行ファイルにエンジンが入り、MIT の表示を残す [7]。tkinter は Python 標準 [59]。PySide6 は Qt のライセンス（LGPL v3 の義務、一部モジュールは GPL v3）の確認が要る [67]。Electron・Tauri・Godot は MIT 系 [7][38][47]。
+- **常駐の負荷**: 公式が数値で述べているものは見つからなかった。Tauri は「小さなバイナリ」[48]、Godot は簡単なプロジェクトの要件 [57]、Electron は軽くする方法のページ [41] を載せるのみ。手元での計測が必要。
+
+### 3-4. 確かめられなかったこと（未確認）
+
+- Tauri の webview での WebGL の可否（公式のページに明記が見つからなかった。Electron は点検のときに `webgl` の設定を確認した [36]）。Tauri が Windows で使う WebView2 の仕様は、Tauri の概念のページに名前が出なかった [51]（前提条件のページには出る [45]）。
+- Electron の `transparent` の窓レベルのオプションの詳細（API のページの後半を読んでいない）。透明な部分だけを通す手段（Electron の公式の記述は、通らないとする [35]）。HTTP・WebSocket・ファイル監視の API の名前。
+- Tauri の `setIgnoreCursorEvents` の部分指定、`transparent` の Windows での詳細な制約（設定のページの前半を読んでいない）、webview の WebGL、ローカルの HTTP サーバーの公式の手段。
+- Godot のレンダラー別（Compatibility など）の透過の制限（プロジェクト設定のページは巨大で、説明の部分に届かなかった [54]）。タスクバーに出さない設定の有無。VRM の公式以外のアドオンの存在・条件。ファイル監視の公式の手段。
+- tkinter のクリックの透過、枠なしウィンドウのドラッグ、3D、`-transparentcolor` を使ったときの縁の見え方。
+- PySide6 自身のライセンス、必要な Python の版（README の記述はソースのビルドの文脈）、Qt Quick 3D・Qt WebSockets・QFileSystemWatcher の PySide6 での提供、`setMask` など形に合わせた入力の領域の指定、LGPL の配布の義務の中身。
+- 5 候補の常駐時の CPU・メモリの実測値（公式の記述なし。実機の計測が要る）。
+- 候補ごとの配布物の大きさの実測値（公式の数値は Godot の要件と、Tauri の「小さい」の表現のみ）。
+
 ## 出典
 
 | 番号 | ページ名 | URL | 取得日 |
@@ -296,9 +386,45 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 | [32] | Wikipedia「Blender (software)」（公式以外） | https://en.wikipedia.org/wiki/Blender_(software) | 2026-12-12 |
 | [33] | （公式以外）検索結果の要約だけで見た、VRoid Studio のガイドライン・Blender の FAQ とマニュアルの内容。原文は 403 で取得できず未読 | https://vroid.com/en/studio/guidelines ・ https://www.blender.org/support/faq/ | 2026-12-12 |
 | [34] | （公式以外）検索結果の要約だけで見た、Blender の同梱アセットのリポジトリとデモファイルのページの内容。原文は未読 | https://projects.blender.org/blender/blender-assets ・ https://www.blender.org/download/demo-files/ | 2026-12-12 |
+| [35] | Electron Docs「Custom Window Styles」 | https://www.electronjs.org/docs/latest/tutorial/custom-window-styles | 2026-12-12 |
+| [36] | Electron Docs「BrowserWindow」（API。前半 10 万字まで） | https://www.electronjs.org/docs/latest/api/browser-window | 2026-12-12 |
+| [37] | Electron Docs「Custom Window Interactions」 | https://www.electronjs.org/docs/latest/tutorial/custom-window-interactions | 2026-12-12 |
+| [38] | Electron LICENSE（GitHub） | https://github.com/electron/electron/blob/main/LICENSE | 2026-12-12 |
+| [39] | Electron Docs「Prerequisites」 | https://www.electronjs.org/docs/latest/tutorial/tutorial-prerequisites | 2026-12-12 |
+| [40] | Electron Docs「Process Model」 | https://www.electronjs.org/docs/latest/tutorial/process-model | 2026-12-12 |
+| [41] | Electron Docs「Performance」 | https://www.electronjs.org/docs/latest/tutorial/performance | 2026-12-12 |
+| [42] | Electron Docs（トップ） | https://www.electronjs.org/docs/latest/ | 2026-12-12 |
+| [43] | Tauri v2「Configuration reference」 | https://v2.tauri.app/reference/config/ | 2026-12-12 |
+| [44] | Tauri v2「JavaScript API: window」 | https://v2.tauri.app/reference/javascript/api/namespacewindow/ | 2026-12-12 |
+| [45] | Tauri v2「Prerequisites」 | https://v2.tauri.app/start/prerequisites/ | 2026-12-12 |
+| [46] | Tauri v2「Window Customization」 | https://v2.tauri.app/learn/window-customization/ | 2026-12-12 |
+| [47] | tauri-apps/tauri（GitHub、README・ライセンス表示） | https://github.com/tauri-apps/tauri | 2026-12-12 |
+| [48] | Tauri v2「App Size」 | https://v2.tauri.app/concept/size/ | 2026-12-12 |
+| [49] | Tauri v2「WebSocket」プラグイン | https://v2.tauri.app/plugin/websocket/ | 2026-12-12 |
+| [50] | Tauri v2「File System」プラグイン | https://v2.tauri.app/plugin/file-system/ | 2026-12-12 |
+| [51] | Tauri v2「Architecture」 | https://v2.tauri.app/concept/architecture/ | 2026-12-12 |
+| [52] | Godot Docs「Window」（クラスのリファレンス） | https://docs.godotengine.org/en/stable/classes/class_window.html | 2026-12-12 |
+| [53] | Godot Docs「Using WebSockets」 | https://docs.godotengine.org/en/stable/tutorials/networking/websocket.html | 2026-12-12 |
+| [54] | Godot Docs「ProjectSettings」（先頭 10 万字のみ） | https://docs.godotengine.org/en/stable/classes/class_projectsettings.html | 2026-12-12 |
+| [55] | Godot Docs「Importing 3D scenes」 | https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/index.html | 2026-12-12 |
+| [56] | Godot Docs「Available 3D formats」 | https://docs.godotengine.org/en/stable/tutorials/assets_pipeline/importing_3d_scenes/available_formats.html | 2026-12-12 |
+| [57] | Godot Docs「System requirements」 | https://docs.godotengine.org/en/stable/about/system_requirements.html | 2026-12-12 |
+| [58] | Tcl/Tk 8.6 マニュアル「wm」 | https://www.tcl-lang.org/man/tcl8.6/TkCmd/wm.htm | 2026-12-12 |
+| [59] | Python Docs「tkinter」 | https://docs.python.org/3/library/tkinter.html | 2026-12-12 |
+| [60] | Python Docs「History and License」 | https://docs.python.org/3/license.html | 2026-12-12 |
+| [61] | Tcl/Tk「License Terms」 | https://www.tcl-lang.org/software/tcltk/license.html | 2026-12-12 |
+| [62] | Python Docs「http.server」 | https://docs.python.org/3/library/http.server.html | 2026-12-12 |
+| [63] | Qt 6 Docs「Qt Namespace」（WindowType・WidgetAttribute） | https://doc.qt.io/qt-6/qt.html | 2026-12-12 |
+| [64] | Qt 6 Docs「QWebSocketServer」 | https://doc.qt.io/qt-6/qwebsocketserver.html | 2026-12-12 |
+| [65] | Qt 6 Docs「Qt Quick 3D」 | https://doc.qt.io/qt-6/qtquick3d-index.html | 2026-12-12 |
+| [66] | Qt 6 Docs「QFileSystemWatcher」 | https://doc.qt.io/qt-6/qfilesystemwatcher.html | 2026-12-12 |
+| [67] | Qt 6 Docs「Qt Licensing」 | https://doc.qt.io/qt-6/licensing.html | 2026-12-12 |
+| [68] | Qt for Python（pyside-setup）README | https://code.qt.io/cgit/pyside/pyside-setup.git/plain/README.md | 2026-12-12 |
 
 [1] の本文中の節の見出しは、本文の各主張の末尾に括弧で示した。取得は、ページを読む道具（WebFetch）が小さなモデルで要約して返す形で、ページ全体（約 30 万字）を範囲を分けて複数回読んだ。要約を通しているため、細かい条件の書きぶりは原文との差がありうる。
 
 2026-12-12 に、設計に関わる 12 の主張（`Interrupt` とその版の条件、`Stop`・`StopFailure`、`notification_type`、`PostToolUseFailure`、`PermissionRequest`、共通の項目、`SessionEnd` の時間の枠、`async`、`shell`・`args`、タイムアウト、ワークスペースの信頼、終了コード）を、別の担当が原文の文と突き合わせて点検した。11 は原文と一致した。`SessionEnd` の時間の枠の上限の書き方を直し、`idle_prompt` の条件を補った。
 
 2026-12-12 に、調査②の主な主張（Krita の条件、Live2D の売上の条件・出力の所有・拡張型アプリの定義・サンプル素材の再配布、Inochi2D の例のモデル、Godot、VOICEVOX とずんだもんの規約、Piper の声のライセンス）を、別の担当が原文の文と突き合わせて点検した。原文と食い違うものは無かった。Live2D のサンプル素材の再配布にオリジナルキャラクターの例外を補い、Inochi2D の例のモデルの入手先の言い方を原文に合わせた。
+
+2026-12-12 に、調査③の主な主張（Electron の透過の制約・`setIgnoreMouseEvents`・`skipTaskbar`・要素ごとの切り替えの例、Tauri の `setIgnoreCursorEvents`・`skipTaskbar`・`shadow`・`noRedirectionBitmap`、Godot の透過の条件・`mouse_passthrough`・`mouse_passthrough_polygon`、Tcl/Tk の `wm attributes`、Qt の `WA_TranslucentBackground`、Qt Quick 3D のライセンス）を、別の担当が原文の文と突き合わせて点検した。原文と食い違うものは無かった。Electron の WebGL の設定を確認済みに改め、Tauri の `setIgnoreCursorEvents` の範囲を「記述なし」に改めた。Qt の `WindowDoesNotAcceptFocus`・`WindowTransparentForInput` の記述は、ページが長く点検でも読み切れず、確かめきれていない。
