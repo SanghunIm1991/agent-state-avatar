@@ -1,6 +1,6 @@
 # 技術選定の調査
 
-元アイデア（`docs/idea_origin.md`）の「技術選定で調べること」を、公式ドキュメントの一次情報だけで調べた結果をまとめる。調査日は 2026-12-12。主張ごとに出典の番号（末尾の「出典」の一覧）を付けている。出典の文は丸写しせず、自分の言葉で要約した。
+元アイデア（`docs/idea_origin.md`）の「技術選定で調べること」を、公式ドキュメントの一次情報だけで調べた結果をまとめる。調査日は 2026-12-12。主張ごとに出典の番号（末尾の「出典」の一覧）を付けている。出典の文は丸写しせず、自分の言葉で要約した。ただし VRoid Studio と Blender の一部は、ユーザーの判断で公式以外の情報による推定を区別して載せた（2-2 の「推定」の節。QA表 2026-12-12）。
 
 ## 1. Claude Code のフック（状態の検知）
 
@@ -108,7 +108,7 @@
 - **並列**: 同じイベントに合う複数のフックは並列で動く。同じ処理を複数の設定ファイルに書いても 1 回だけ実行される [1]（Hook handler fields）。
 - **非同期**: コマンド形式で `"async": true` を付けると、Claude を待たせずにバックグラウンドで動く。非同期のフックは、動作の制御（`decision`・`continue` など）ができない。バックグラウンドになった後は `timeout` が適用されない（`asyncRewake` は適用される）。`claude -p` では、終わっていない非同期のフックはセッションの終わりに強制終了される [1]（Run hooks in the background）。アバターは状態を受け取るだけなので、`async` にして Claude を遅らせない作りにしやすい。
 - **出力が Claude Code の動作に影響する条件**: 終了コード 0 は成功。2 は、ブロックできるイベントでブロック（`PreToolUse` は、JSON で `allow` を返しても、終了コード 2 ならブロックされたまま）。それ以外の非 0 は、ブロックしないエラー（`onFailure: "block"` を設定した場合を除く。v2.1.295 以降）。標準出力のプレーンテキストが Claude の文脈に入るのは、`UserPromptSubmit`・`UserPromptExpansion`・`SessionStart`・`PostModelSwitch` だけ [1]（Exit code output）。状態を送るだけのフックは、何も出力せず終了コード 0 で終わらせれば、Claude の動作に影響しない。`Notification`・`StopFailure`・`Interrupt` は、出力・終了コードの効果がほぼ無い（ブロックも変更もできない）[1]（各イベントの節）。`Stop` は、終了コード 2 で応答を続けさせてしまう（連続 8 回が上限）ので、アバターのフックは終了コード 2 を返さない [1]（Stop）。
-- **Windows**: 公式は、Windows で `"shell": "powershell"` を指定してフックを PowerShell で動かす方法を載せている。PowerShell 7 以降の `pwsh.exe` を自動で見つけ、無ければ `powershell.exe`（Windows PowerShell 5.1）に戻る。プロジェクトのフォルダの参照は `${CLAUDE_PROJECT_DIR}` か `$env:CLAUDE_PROJECT_DIR` と書く（素の `$CLAUDE_PROJECT_DIR` は PowerShell で空になる）[1]（Windows PowerShell tool）。別の節の例には、`powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script>` の形もある [1]（PreModelSwitch・Elicitation の例）。実行ポリシーの `Bypass` は、このPCの方針（実行制限の緩和は承認が要る）に触れるので、採るなら別途確認する。
+- **Windows**: 公式は、Windows で `"shell": "powershell"` を指定してフックを PowerShell で動かす方法を載せている。PowerShell 7 以降の `pwsh.exe` を自動で見つけ、無ければ `powershell.exe`（Windows PowerShell 5.1）に戻る。プロジェクトのフォルダの参照は `${CLAUDE_PROJECT_DIR}` か `$env:CLAUDE_PROJECT_DIR` と書く（素の `$CLAUDE_PROJECT_DIR` は PowerShell で空になる）[1]（Windows PowerShell tool）。別の節の例には、`powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script>` の形もある [1]（PreModelSwitch・Elicitation の例）。実行ポリシーの `Bypass` は、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する。
 - **設定ファイル**: フックは設定ファイルの `hooks` に書く（イベント名 → matcher → hooks の配列の入れ子）[1]（Matcher syntax の例）。設定ファイルの置き場の違い（ユーザー・プロジェクト・ローカル）の詳細は、この調査では確かめていない。
 
 ### 1-6. セキュリティ上の注意（公式の記述）
@@ -260,7 +260,7 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 
 ## 3. 背景を透過した常駐ウィンドウ（表示の仕組み）
 
-元アイデアの分岐点 1・2（表示の場所・表示の仕組み）と「常駐による負荷と邪魔さ」に答えるため、5 候補（Electron・Tauri v2・Godot 4.x・tkinter・PySide6）を、公式の文書だけで調べた。調査日は 2026-12-12。主張ごとに出典の番号を付け、出典の文は自分の言葉で要約した（短い引用だけ「」で示す）。ページを読む道具が小さなモデルの要約で返すため、設定名・条件の細部は、実装の前に原文で再確認することを勧める。長いページ（Tauri の設定リファレンス・Qt の名前空間のページなど）は範囲を分けて読んだが、全部は読み切れていない。読めなかった点は 3-4 に回した。なお、ページの取得は目安の 30 回を超えた（約 40 回）。
+元アイデアの分岐点 1・2（表示の場所・表示の仕組み）と「常駐による負荷と邪魔さ」に答えるため、5 候補（Electron・Tauri v2・Godot 4.x・tkinter・PySide6）を、公式の文書だけで調べた。調査日は 2026-12-12。主張ごとに出典の番号を付け、出典の文は自分の言葉で要約した（短い引用だけ「」で示す）。ページを読む道具が小さなモデルの要約で返すため、設定名・条件の細部は、実装の前に原文で再確認することを勧める。長いページ（Tauri の設定リファレンス・Qt の名前空間のページなど）は範囲を分けて読んだが、全部は読み切れていない。読めなかった点は 3-4 に回した。
 
 ### 3-1. 一覧表
 
@@ -334,7 +334,7 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - **クリックの透過（作業の邪魔にならないために重要）**: 全体を通す手段は、Electron [36]・Godot [52]・PySide6 [63] にある。Tauri はカーソルのイベントを切り替える `setIgnoreCursorEvents` があるが、範囲の記述は無い [44]。**部分的に（キャラクターの上だけ受け、ほかは通す）**は、Godot が多角形で公式に持つ（Windows は領域外が描かれない）[52]。Electron は透明な部分が自動で通らず、要素ごとの切り替えの例がある [35][37]。Tauri・PySide6・tkinter は、部分の手段を確かめられなかった。
 - **3D（VRM）への移りやすさ**: Electron・Tauri は Web の描画（webview）で、元アイデアの案 A（three.js と three-vrm、調査②で MIT [17][19]）と同じ基盤にできる見込みがある。Electron は WebGL の設定（既定で有効）が公式にある [36]。Tauri の webview での WebGL の記載は、今回の公式のページで確かめていない。Godot は 3D のエンジンで、glTF は公式に取り込めるが、VRM は公式の読んだページに記載がない [56]。PySide6 は Qt Quick 3D があるが、GPL v3 または商用で、PySide6 からの使用は未確認 [65][67]。tkinter は 3D の手段を確認できなかった [59]。
 - **手元で完結するか**: 状態の受け取りは、Godot（WebSocket）[53]・PySide6 の Qt WebSockets [64]・tkinter の `http.server`（警告あり）[62]・Tauri の `fs` 監視 [50] がそれぞれ標準または公式にある。いずれも、受け付ける宛先をローカルに限る設計は設計者の責任になる（ファイルの受け渡しなら、ネットワークの待ち受けは要らない）。
-- **導入するもの・公開の条件**: Electron は開発に Node.js が要る [39]（このPCの Node.js は暫定の扱い。個別の確認が要る）。Tauri は Rust と C++ Build Tools [45]。Godot は実行ファイルにエンジンが入り、MIT の表示を残す [7]。tkinter は Python 標準 [59]。PySide6 は Qt のライセンス（LGPL v3 の義務、一部モジュールは GPL v3）の確認が要る [67]。Electron・Tauri・Godot は MIT 系 [7][38][47]。
+- **導入するもの・公開の条件**: Electron は開発に Node.js が要る [39]。Tauri は Rust と C++ Build Tools [45]。Godot は実行ファイルにエンジンが入り、MIT の表示を残す [7]。tkinter は Python 標準 [59]。PySide6 は Qt のライセンス（LGPL v3 の義務、一部モジュールは GPL v3）の確認が要る [67]。Electron・Tauri・Godot は MIT 系 [7][38][47]。
 - **常駐の負荷**: 公式が数値で述べているものは見つからなかった。Tauri は「小さなバイナリ」[48]、Godot は簡単なプロジェクトの要件 [57]、Electron は軽くする方法のページ [41] を載せるのみ。手元での計測が必要。
 
 ### 3-4. 確かめられなかったこと（未確認）

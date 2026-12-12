@@ -1,7 +1,6 @@
 {
   "permissions": {
     "allow": [
-      "Bash(git add *)",
       "Bash(git commit *)",
       "Bash(git status *)",
       "PowerShell(git status *)"
