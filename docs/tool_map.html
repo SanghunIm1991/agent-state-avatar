@@ -1,0 +1,583 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>アバターを作る道具の地図</title>
+<meta name="description" content="Claude Code の状態で見た目が変わるアバターを作るのに、どの層でどの道具を使うかの地図。非公式の個人プロジェクトです。">
+<style>
+/* 構成: 帯 → 試せる層の地図（山場。押すと説明と公式サイト）→ トレードオフ（Electron と Tauri）→ まだ決めていないことの問い → 用語 → 注記
+   色の意味（構成図 images/tool_map.svg の値。区分の色は、地図・凡例にだけ使う。飾りは中立の色）:
+     青（実線）  --must   = 必ず使う（競合なし）
+     琥珀（実線）--comp   = 競合する候補（未決）
+     緑（実線）  --dec    = 決定済み
+     灰（点線）  --drop   = 採らなかった
+     紫（破線）  --later  = 後の段階で決める
+   見出し・帯・押したボタンの印・表の見出し・比べる表の「未確認」の札は中立の色（--ink・--line・--sub）。
+   --focus（フォーカスの枠）は区分の色と別の値（桃色）にした。ダークモードでは、同じ意味のまま明るさだけを調整している。 */
+:root{
+  --bg:#F2F3F5; --surface:#FFFFFF; --ink:#1B1F27; --sub:#505867; --line:#CDD1D9;
+  --accent-text:#1F4E9A;
+  --focus:#D1006F;
+  --must-bg:#E8F1FB; --must-line:#1F5FA8; --must-ink:#0B2A4A;
+  --comp-bg:#FFF3DC; --comp-line:#C07400; --comp-ink:#4A2D00;
+  --dec-bg:#E5F5EB; --dec-line:#1E8A4C; --dec-ink:#0B3A20;
+  --drop-bg:#F4F4F4; --drop-line:#9A9A9A; --drop-ink:#5E5E5E;
+  --later-bg:#F2EBFA; --later-line:#7A4FB0; --later-ink:#33204D;
+  --body:'Hiragino Sans','Yu Gothic UI','Yu Gothic','Meiryo','Noto Sans JP',system-ui,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#12151B; --surface:#1B2029; --ink:#E7EAF0; --sub:#A8B0BF; --line:#363D4B;
+  --accent-text:#8DB4F5;
+  --focus:#FF5FB0;
+  --must-bg:#17304F; --must-line:#6FA8E8; --must-ink:#D6E8FB;
+  --comp-bg:#4A3510; --comp-line:#E0A030; --comp-ink:#FFE4B0;
+  --dec-bg:#153A27; --dec-line:#4CC27F; --dec-ink:#CDEEDB;
+  --drop-bg:#2A2C30; --drop-line:#8E8E8E; --drop-ink:#B8B8B8;
+  --later-bg:#2F2342; --later-line:#A98AD6; --later-ink:#E5D9F5;
+  color-scheme:dark }}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.75}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+a{color:var(--accent-text)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+h1,h2,h3,h4{text-wrap:balance;word-break:auto-phrase;margin:0;line-height:1.35}
+p,ul,dl,dd{margin:0}
+.band{border-bottom:1px solid var(--line);background:var(--surface)}
+.band .wrap{padding-block:28px 22px;display:flex;flex-direction:column;gap:8px}
+.band h1{font-size:clamp(26px,4.4vw,36px)}
+.band .lead{font-size:17px}
+.band .note{font-size:13px;color:var(--sub)}
+main .wrap{padding-block:32px 24px;display:flex;flex-direction:column;gap:32px}
+.card{background:var(--surface);border-radius:14px;padding:26px clamp(16px,3.5vw,32px);display:flex;flex-direction:column;gap:16px;min-width:0}
+.card h2{font-size:clamp(21px,3vw,26px)}
+.sub{color:var(--sub);font-size:14px}
+
+/* 地図 */
+.map-wrap{display:flex;flex-direction:column;gap:16px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.legend .lg-title{font-size:14px;color:var(--sub);margin-right:4px}
+.lg{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.lg[aria-pressed="true"]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+.sw{display:inline-block;width:30px;height:16px;border-radius:5px;border:1.6px solid}
+.sw.c-must,.tool.c-must{background:var(--must-bg);border-color:var(--must-line);color:var(--must-ink)}
+.sw.c-comp,.tool.c-comp{background:var(--comp-bg);border-color:var(--comp-line);color:var(--comp-ink)}
+.sw.c-dec,.tool.c-dec{background:var(--dec-bg);border-color:var(--dec-line);color:var(--dec-ink)}
+.sw.c-drop,.tool.c-drop{background:var(--drop-bg);border-color:var(--drop-line);color:var(--drop-ink);border-style:dotted}
+.sw.c-later,.tool.c-later{background:var(--later-bg);border-color:var(--later-line);color:var(--later-ink);border-style:dashed}
+.arrow-key{font-size:14px;color:var(--sub)}
+.map{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,290px);column-gap:8px;row-gap:0;min-width:0}
+.layer{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0}
+.layer h3{font-size:14px}
+.layer .hint{font-size:12.5px;color:var(--sub)}
+.items{display:flex;flex-wrap:wrap;gap:8px}
+.items.stack{flex-direction:column}
+.tool{overflow-wrap:anywhere;font:inherit;font-size:14px;font-weight:700;line-height:1.35;min-height:44px;padding:6px 12px;border-radius:6px;border-width:1.6px;border-style:solid;cursor:pointer;text-align:center;flex:1 1 110px;transition:opacity .15s}
+.items.stack .tool{flex:0 0 auto}
+.tool small{display:block;font-weight:400;font-size:11.5px}
+.tool[aria-pressed="true"]{box-shadow:0 0 0 3px var(--surface),0 0 0 5px var(--ink)}
+.map[data-filter="comp"] .tool:not(.c-comp),
+.map[data-filter="must"] .tool:not(.c-must),
+.map[data-filter="dec"] .tool:not(.c-dec),
+.map[data-filter="drop"] .tool:not(.c-drop),
+.map[data-filter="later"] .tool:not(.c-later){opacity:.25}
+.arr{text-align:center;color:var(--sub);font-size:18px;line-height:1.5;padding-block:2px}
+.l1{grid-column:1;grid-row:1}.a1{grid-column:1;grid-row:2}
+.l2{grid-column:1;grid-row:3}.a2{grid-column:1;grid-row:4}
+.l3{grid-column:1;grid-row:5}.a3{grid-column:1;grid-row:6}
+.l4{grid-column:1;grid-row:7}.a4{grid-column:1;grid-row:8}
+.l56{grid-column:1;grid-row:9;margin-bottom:12px}
+.l7{grid-column:1;grid-row:10;margin-bottom:12px}
+.l12{grid-column:1;grid-row:11}
+.side1{grid-column:3;grid-row:1/10;display:flex;flex-direction:column;gap:12px}
+.side2{grid-column:3;grid-row:10/12;margin-bottom:12px}
+.gut{grid-column:2;grid-row:9;display:flex;flex-direction:column;justify-content:space-between;font-size:12.5px;color:var(--sub);text-align:center;padding-block:4px}
+.gut p{margin:0}
+.gd{font-size:18px;display:block;line-height:1.2}
+.gm{display:none}
+.bases{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.bases .tool{flex:none}
+.b-el{grid-column:1}.b-ta{grid-column:2}.b-go{grid-column:3}.b-tk{grid-column:4}.b-py{grid-column:5}
+.r1{grid-row:1}.r2{grid-row:2}.r3{grid-row:3}.r4{grid-row:4}
+.py-span{grid-column:4/6}
+.detail{border:1px solid var(--line);border-radius:10px;padding:16px 18px;background:var(--bg);display:flex;flex-direction:column;gap:10px;min-width:0}
+.detail h3{font-size:20px}
+.detail dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 14px}
+.detail dt{font-weight:700;font-size:14px;color:var(--sub)}
+.detail dd{overflow-wrap:anywhere}
+.detail .meta{font-size:14px;color:var(--sub)}
+
+/* 比べる表 */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pcard{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pcard h3{font-size:19px}
+.pcard h4{font-size:14px;color:var(--sub)}
+.pcard ul{padding-left:1.3em;display:flex;flex-direction:column;gap:4px}
+.tablebox{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:640px;font-size:15px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+thead th{background:var(--bg)}
+tbody th{background:var(--bg);font-weight:700;white-space:nowrap}
+tr.grp th{background:var(--surface);font-weight:400}
+.tag-unk{display:inline-block;padding:2px 10px;border:1.6px dotted var(--sub);background:var(--bg);color:var(--sub);border-radius:5px;font-size:13px;font-weight:700}
+.qs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.q{border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.q h3{font-size:16px}
+.q p{font-size:14px;color:var(--sub)}
+details{border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+details+details{margin-top:8px}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+details p{padding-block:6px 4px;font-size:15px}
+footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+
+@media (max-width:860px){
+  .map{grid-template-columns:minmax(0,1fr);row-gap:0}
+  .l1,.a1,.l2,.a2,.l3,.a3,.l4,.a4,.l56,.l7,.l12,.side1,.side2,.gut{grid-column:1;grid-row:auto}
+  .l56,.l7{margin-bottom:0}
+  .side1,.side2{margin-block:12px 0}
+  .gut{margin-top:12px;text-align:left;gap:4px}
+  .gd{display:none}.gm{display:inline}
+  .bases{grid-template-columns:minmax(0,1fr)}
+  .bases>*{grid-column:1!important;grid-row:auto!important}
+  .pair{grid-template-columns:minmax(0,1fr)}
+  .detail dl{grid-template-columns:minmax(0,1fr)}
+  .detail dt{margin-top:4px}
+}
+@media (prefers-reduced-motion:reduce){ .tool{transition:none} }
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>アバターを作る道具の地図</h1>
+  <p class="lead">Claude Code の状態で見た目が変わるアバターを作るのに、どの層でどの道具を使うか</p>
+  <p class="note">非公式の個人プロジェクトです。Anthropic とは関係ありません。Claude Code（AI）が作成し、2026-12-12 時点の調べに基づきます。</p>
+</div></header>
+
+<main><div class="wrap">
+
+  <section class="card" aria-labelledby="s-map">
+    <h2 id="s-map">どの層に、どの道具が入るか</h2>
+    <p>12 の層に分けた地図です。各層の道具のボタンを押すと、説明の箱（地図のあと）に、何をするものか・このプロジェクトでの役割・競合する候補や注意点・公式サイトが出ます。凡例の区分を押すと、その区分の道具だけが強調されます。</p>
+    <p class="sub">説明の文は <a href="tool_guide.md">tool_guide.md</a> から写しています。文中の [G…] は tool_guide.md の出典の表の番号、「調査」は <a href="tech_selection.md">tech_selection.md</a> の節の番号です。調査①〜④は tech_selection.md の節1〜4、[数字] はその出典の一覧の番号です。</p>
+    <noscript><p>この地図はスクリプトで動きます。層と候補の一覧は <a href="tool_guide.md">tool_guide.md</a> の「層の一覧」と、構成図 <a href="images/tool_map.svg">images/tool_map.svg</a> を見てください。</p></noscript>
+
+    <div class="map-wrap" id="mapwrap" hidden>
+      <div class="legend" role="group" aria-label="区分の凡例（押すとその区分だけを強調）">
+        <span class="lg-title">凡例（押すと強調）</span>
+        <button type="button" class="lg" data-f="must" aria-pressed="false"><span class="sw c-must"></span>必ず使う（競合なし）</button>
+        <button type="button" class="lg" data-f="comp" aria-pressed="false"><span class="sw c-comp"></span>競合する候補（未決）</button>
+        <button type="button" class="lg" data-f="dec" aria-pressed="false"><span class="sw c-dec"></span>決定済み</button>
+        <button type="button" class="lg" data-f="drop" aria-pressed="false"><span class="sw c-drop"></span>採らなかった</button>
+        <button type="button" class="lg" data-f="later" aria-pressed="false"><span class="sw c-later"></span>後の段階で決める</button>
+        <span class="arrow-key">矢印: 状態・データが流れる向き</span>
+      </div>
+      <p class="sub">層6・層7は、基盤などを選んだ場合の『必ず使う』です。</p>
+
+      <div class="map" id="map">
+        <div class="layer l1"><h3>1. 状態を出すもの</h3>
+          <div class="items"><button type="button" aria-pressed="false" class="tool c-must" data-id="claude">Claude Code</button></div></div>
+        <div class="arr a1" aria-hidden="true">↓</div>
+        <div class="layer l2"><h3>2. 状態を知らせる仕組み</h3>
+          <div class="items"><button type="button" aria-pressed="false" class="tool c-must" data-id="hooks">Claude Code のフック</button></div></div>
+        <div class="arr a2" aria-hidden="true">↓</div>
+        <div class="layer l3"><h3>3. フックのスクリプトの言語</h3>
+          <div class="items">
+            <button type="button" aria-pressed="false" class="tool c-comp" data-id="powershell">PowerShell</button>
+            <button type="button" aria-pressed="false" class="tool c-comp" data-id="bash">bash</button>
+            <button type="button" aria-pressed="false" class="tool c-comp" data-id="node3">Node.js</button>
+            <button type="button" aria-pressed="false" class="tool c-comp" data-id="py3">Python</button>
+          </div></div>
+        <div class="arr a3" aria-hidden="true">↓</div>
+        <div class="layer l4"><h3>4. 状態の受け渡し</h3>
+          <div class="items">
+            <button type="button" aria-pressed="false" class="tool c-dec" data-id="file">セッションごとのファイル<small>（とりあえずの決定）</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop" data-id="http">手元の HTTP</button>
+          </div></div>
+        <div class="arr a4" aria-hidden="true">↓</div>
+
+        <div class="layer l56"><h3>5. ウィンドウを作る仕組み（基盤）と、6. 基盤を動かす・作るのに要るもの</h3>
+          <p class="hint">各基盤の下にあるのが、その基盤を選ぶと決まる層6のものです。</p>
+          <div class="bases">
+            <button type="button" aria-pressed="false" class="tool c-comp b-el r1" data-id="electron">Electron</button>
+            <button type="button" aria-pressed="false" class="tool c-must b-el r2" data-id="node6">Node.js<small>層6・Electron のとき（層3と同じ）</small></button>
+            <button type="button" aria-pressed="false" class="tool c-comp b-ta r1" data-id="tauri">Tauri</button>
+            <button type="button" aria-pressed="false" class="tool c-must b-ta r2" data-id="rust">Rust<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-must b-ta r3" data-id="cpp">Microsoft C++ Build Tools<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-must b-ta r4" data-id="wv2">WebView2<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-comp b-go r1" data-id="godot">Godot</button>
+            <button type="button" aria-pressed="false" class="tool c-must b-go r2" data-id="godoted">Godot のエディタ<small>層6・Godot のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-comp b-tk r1" data-id="tkinter">tkinter</button>
+            <button type="button" aria-pressed="false" class="tool c-comp b-py r1" data-id="pyside6">PySide6</button>
+            <button type="button" aria-pressed="false" class="tool c-must py-span r2" data-id="py6">Python<small>層6・tkinter・PySide6 のとき（層3と同じ）</small></button>
+          </div></div>
+
+        <div class="layer l7"><h3>7. 画面の描画（段階3の 3D）</h3>
+          <p class="hint">層7の3つは、Web の技術（Electron・Tauri）を選び、VRM を表示する場合に必ず使う</p>
+          <div class="items">
+            <button type="button" aria-pressed="false" class="tool c-must" data-id="threejs">three.js</button>
+            <button type="button" aria-pressed="false" class="tool c-must" data-id="threevrm">@pixiv/three-vrm</button>
+            <button type="button" aria-pressed="false" class="tool c-must" data-id="vrm">形式 VRM</button>
+          </div></div>
+
+        <div class="layer l12"><h3>12. 作ったものの管理と公開</h3>
+          <div class="items">
+            <button type="button" aria-pressed="false" class="tool c-must" data-id="git">Git</button>
+            <button type="button" aria-pressed="false" class="tool c-must" data-id="github">GitHub</button>
+          </div></div>
+
+        <div class="side1">
+          <div class="layer"><h3>8. 絵を作る（段階1の 2D）</h3>
+            <div class="items stack">
+              <button type="button" aria-pressed="false" class="tool c-comp" data-id="krita">Krita</button>
+              <button type="button" aria-pressed="false" class="tool c-comp" data-id="inkscape">Inkscape</button>
+              <button type="button" aria-pressed="false" class="tool c-comp" data-id="svg">Claude が書く SVG</button>
+              <button type="button" aria-pressed="false" class="tool c-comp" data-id="free">フリー素材</button>
+            </div></div>
+          <div class="layer"><h3>9. 2D の動き（段階2）</h3>
+            <div class="items stack">
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="live2d">Live2D</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="inochi2d">Inochi2D</button>
+            </div></div>
+          <div class="layer"><h3>10. 3D のモデルを作る（段階3）</h3>
+            <div class="items stack">
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="vroid">VRoid Studio</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="blender">Blender</button>
+            </div></div>
+        </div>
+        <div class="gut">
+          <p><span class="gd" aria-hidden="true">←</span>素材<span class="gm">（矢印: 層8〜10 から層5へ）</span></p>
+          <p>段階4: 文を送る<span class="gd" aria-hidden="true">→</span><span class="gm">（矢印: 層5 から層11へ）</span></p>
+        </div>
+        <div class="side2">
+          <div class="layer"><h3>11. 声（段階4）</h3>
+            <div class="items stack">
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="voicevox">VOICEVOX</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="piper">Piper</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="osvoice">OS 標準の読み上げ</button>
+            </div></div>
+        </div>
+      </div>
+
+      <div class="detail" id="detail" aria-live="polite" tabindex="-1">
+        <p>地図のボタンを押すと、ここに説明と公式サイトが出ます。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-trade">
+    <h2 id="s-trade">トレードオフ: ウィンドウを作る仕組み（Electron と Tauri）</h2>
+    <p>まだ決めていない「ウィンドウを作る仕組み」の比べです。構成案は Electron 版と Tauri 版の 2 つを並べています（<a href="architecture_options.md">architecture_options.md</a>）。Godot・tkinter・PySide6 も地図の層5では未決の候補ですが、この表では扱いません。どちらの案も、画面は Web の技術なので、three.js と three-vrm で VRM を表示します（同 2）。このページはどちらにするかを勧めません。決めるのはこのプロジェクトの作者です。</p>
+    <div class="pair">
+      <div class="pcard">
+        <h3>Electron 版</h3>
+        <h4>メリット</h4>
+        <ul>
+          <li>すべて JavaScript で書ける。学ぶ言語が 1 つで済む。</li>
+          <li>クリックを通す処理に公式の例があり、先行例も 2 件ある。</li>
+          <li>three.js・three-vrm を npm の標準の手順で入れられる。</li>
+        </ul>
+        <h4>デメリット・注意点</h4>
+        <ul>
+          <li>Chromium を丸ごと同梱するので、配る物が大きくなる見込み。常駐の負荷の公式の数値は無く、実測が要る。</li>
+          <li>開発に Node.js の導入が要り、版と導入先を選ぶ必要がある。</li>
+        </ul>
+      </div>
+      <div class="pcard">
+        <h3>Tauri 版</h3>
+        <h4>メリット</h4>
+        <ul>
+          <li>OS の webview を使うので、配る物が小さいと公式が述べている。</li>
+          <li>裏側を Rust で書くので、学べる技術の幅が広い（構成案での見立て）。</li>
+        </ul>
+        <h4>デメリット・注意点</h4>
+        <ul>
+          <li>JavaScript と Rust の 2 つの言語を扱う。導入するものも Electron より多い。</li>
+          <li>無視している間はページがマウスの動きを受け取れないので、カーソルの位置を別に調べて切り替える処理を自分で作る見込み（Tauri で書いた公式の例は確かめていない）。</li>
+          <li>three.js を npm で入れるなら、結局 Node.js も要る。</li>
+        </ul>
+      </div>
+    </div>
+
+    <h3>観点ごとの比べ</h3>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th scope="col">観点</th><th scope="col">Electron 版</th><th scope="col">Tauri 版</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">書く言語</th><td>JavaScript だけ</td><td>JavaScript と Rust</td></tr>
+          <tr><th scope="row">開発に導入するもの</th><td>Node.js（LTS を推奨）。使う人の PC には不要</td><td>Rust（MSVC）・Microsoft C++ Build Tools・WebView2（新しい Windows は同梱済み）。Node.js は JavaScript の道具を使うときだけ。ただし three.js の公式が多くの人に勧める導入は npm なので、その道では Node.js も要る</td></tr>
+          <tr><th scope="row">クリックを通す処理</th><td>公式の例あり。無視している間もマウスの動きをページに渡せる（<code>forward</code>。Windows 対応）。透明な部分が自動で通ることはない（調査③の 3-2 [35]）。</td><td>自分で作る見込み。無視している間はマウスの動きを受け取れず、カーソルの位置を別に調べる。透明な部分だけ通す機能は「実装しない」と Tauri のメンバーが答えている</td></tr>
+          <tr><th scope="row">右クリックのメニュー</th><td>公式の API あり</td><td>公式の API あり</td></tr>
+          <tr><th scope="row">音声合成のつなぎ方</th><td>main プロセスから HTTP</td><td>Rust 側から HTTP</td></tr>
+          <tr><th scope="row">配る物の大きさ</th><td>Chromium を同梱（大きい見込み）</td><td>小さいと公式が述べる</td></tr>
+          <tr><th scope="row">先行例（調査④）</th><td>2 件</td><td>1 件</td></tr>
+          <tr><th scope="row">3D（WebGL）</th><td>公式の設定あり（既定で有効）</td><td><span class="tag-unk">未確認（判断の基準にしない）</span> Tauri・WebView2 の公式の文書に明記なし。描画は Edge（Chromium）。先行例あり（動くことを公式が保証したものではない）</td></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="3"><span class="tag-unk">未確認（判断の基準にしない）</span> 次の行は、公式の文書に明記が無い、または報告はあっても原因が未確認のものです。どちらかの有利・不利としては読まないでください。</th></tr>
+          <tr><th scope="row">常駐の負荷</th><td>公式の数値なし（実測が要る）</td><td>公式の数値なし（実測が要る）</td></tr>
+          <tr><th scope="row">Windows 10 で、クリックの透過の切り替え時に透明な部分が黒くなる報告</th><td>Electron の側の不具合の報告は調べていない</td><td>報告あり。開いたままで、原因は報告者の仮説、Tauri のメンバーの確認は無い。Tauri の issue だけを数えると Tauri に不利に偏る</td></tr>
+          <tr><th scope="row">three.js・three-vrm を npm 無しで使う形</th><td>開発に Node.js が要るので、この点は差にならない</td><td>公式の手順として確かめたのは CDN の形だけ。Tauri で Node.js を避けられるかどうかにだけ関わる</td></tr>
+          <tr><th scope="row">画面の Origin（VOICEVOX を画面の側から直接呼ぶ場合に関わる）</th><td>確かめていない</td><td>Tauri の画面の Origin が何になるかは確かめていない</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub">出どころ: <a href="architecture_options.md">architecture_options.md</a> の 3〜5 と、<a href="tech_selection.md">tech_selection.md</a> の 5-1・5-3・5-5・5-6。</p>
+  </section>
+
+  <section class="card" aria-labelledby="s-q">
+    <h2 id="s-q">まだ決めていないことの問い</h2>
+    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。</p>
+    <div class="qs">
+      <div class="q"><h3>ウィンドウを作る仕組みをどれにするか（構成案は Electron 版と Tauri 版）</h3><p>分岐点 2（表示の仕組み）。「トレードオフ」の節が材料です。フックの言語・状態のファイルを置くフォルダ・読み方・仮の絵の 4 つは、基盤のあとに決めます。</p></div>
+      <div class="q"><h3>フックのスクリプトを何で書くか</h3><p>PowerShell・bash・Node.js など。公開した手順を写す人の OS も考える。</p></div>
+      <div class="q"><h3>状態のファイルを置くフォルダはどこか</h3></div>
+      <div class="q"><h3>状態のファイルを、監視の通知で読むか、一定の間隔で読むか</h3></div>
+      <div class="q"><h3>段階 1 の仮の絵をどうするか</h3><p>分岐点 3 の「仮の絵で先に動作を作る案」。</p></div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="s-g">
+    <h2 id="s-g">用語</h2>
+    <p class="sub">資料に説明があるものだけを載せています。</p>
+    <div>
+      <details><summary>フック（hooks）</summary><p>セッションの途中の決まった場面（ツールを呼ぶ前、Claude が応答を終えたときなど）で、自動的に動く処理を登録する仕組み。シェルのコマンド・HTTP の宛先・LLM への質問などを指定でき、場面の情報を JSON で受け取る。</p></details>
+      <details><summary>セッション</summary><p>Claude Code の 1 回の起動。</p></details>
+      <details><summary>webview</summary><p>Web の表示部品。Tauri は OS 標準の webview を使う。</p></details>
+      <details><summary>Chromium</summary><p>ブラウザの中核。Electron は Chromium と Node.js を同梱する。</p></details>
+      <details><summary>main プロセス（Electron）</summary><p>Node.js の環境で動き、Node.js の API をすべて使える。</p></details>
+      <details><summary>VRM</summary><p>VR 向けの人型の 3D アバターのファイル形式。仕様は VRM コンソーシアムが管理している。</p></details>
+      <details><summary>SVG</summary><p>文字（コード）で絵を表すファイル形式。</p></details>
+      <details><summary>ビルド</summary><p>プログラムを、機械が実行できる形に変換すること。</p></details>
+      <details><summary>ライブラリ</summary><p>部品集。three.js は、Web の画面で 3D の絵を描く JavaScript のライブラリ。</p></details>
+    </div>
+  </section>
+
+</div></main>
+
+<footer><div class="wrap">
+  <p>事実の正本: <a href="tool_guide.md">tool_guide.md</a>（ツールの説明）・<a href="architecture_options.md">architecture_options.md</a>（構成案）・<a href="tech_selection.md">tech_selection.md</a>（技術選定の調査）。確認日: 2026-12-12。</p>
+  <p>構成図の画像: <a href="images/tool_map.svg">images/tool_map.svg</a></p>
+  <p>非公式の個人プロジェクトです。Anthropic とは関係ありません。Claude Code（AI）が作成しました。公式サイトの記述は、使う前に原文で再確認してください。</p>
+</div></footer>
+
+<script>
+(function(){
+  function T(layer,cls,kubun,what,role,note,url,urlNote){return {layer:layer,cls:cls,kubun:kubun,what:what,role:role,note:note,url:url||null,urlNote:urlNote||''};}
+  var L1='1. 状態を出すもの',L2='2. 状態を知らせる仕組み',L3='3. フックのスクリプトの言語',L4='4. 状態の受け渡し',L5='5. ウィンドウを作る仕組み（基盤）',L6='6. 基盤を動かす・作るのに要るもの',L7='7. 画面の描画（段階3の 3D）',L8='8. 絵を作る（段階1の 2D）',L9='9. 2D の動き（段階2）',L10='10. 3D のモデルを作る（段階3）',L11='11. 声（段階4）',L12='12. 作ったものの管理と公開';
+  var KM='必ず使う（競合なし）',KC='競合する候補（未決）',KL='後の段階で決める';
+  var D={
+  claude:['Claude Code',T(L1,'must',KM,
+    'AI がコードを読み、ファイルを編集し、コマンドを実行して開発を手伝う道具。公式は「agentic coding tool」（自分で段取りを進めるコーディングの道具）と説明している。ターミナル・エディタの拡張・デスクトップアプリ・ブラウザで使える。出典 [G2]',
+    'アバターが状態（考え中・ツールの実行中・判断待ち・完了など）を表示する対象。',
+    '競合なし。','https://code.claude.com/docs/en/overview')],
+  hooks:['Claude Code のフック（hooks）',T(L2,'must',KM,
+    'セッションの途中の決まった場面（ツールを呼ぶ前、Claude が応答を終えたときなど）で、自動的に動く処理を登録する仕組み。シェルのコマンド・HTTP の宛先・LLM への質問などを指定でき、場面の情報を JSON で受け取る。出典 [G1]',
+    '状態の変化を検知する入口。イベントごとにスクリプトを動かし、状態だけを書き出す。プロンプトやコマンドの中身は読まず、記録も送信もしない作りにする（調査①の 1-2・1-6）。',
+    '競合なし。入力にはプロンプト・コマンド・パスなどの中身が含まれうる（調査①の 1-2）。フックはユーザーの全権限でコマンドを実行するので、公式は設定前の確認を求めている（調査①の 1-6）。イベント数は 35、状態との対応は調査①の 1-1・1-3。細部は実装の前に原文で再確認する（調査①の冒頭）。',
+    'https://code.claude.com/docs/en/hooks')],
+  powershell:['PowerShell',T(L3,'comp',KC,
+    'Windows・Linux・macOS で動く、コマンドを打つ画面（シェル）とスクリプト言語と設定管理の仕組み。文字ではなく .NET のオブジェクトを受け渡すのが特徴。JSON などの形式を標準で扱える。出典 [G3]',
+    'フックのスクリプトの言語の候補。フックの設定で shell に powershell を指定して動かせる（調査①の 1-5）。',
+    'bash・Node.js・Python と競合（未決）。公式のフックの資料には、-ExecutionPolicy Bypass を使う例も載っているが、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する（調査①の 1-5）。',
+    'https://learn.microsoft.com/en-us/powershell/scripting/overview')],
+  bash:['bash',T(L3,'comp',KC,
+    'GNU プロジェクトのコマンド画面（シェル）。従来の sh と互換で、行の編集・履歴・関数・配列などの機能が加わっている。出典 [G4]',
+    'フックのスクリプトの言語の候補。フックの shell の既定は bash で、Windows では Git Bash を使う（調査①の 1-5）。',
+    'PowerShell・Node.js・Python と競合（未決）。Windows で Git Bash が無ければ、フックの既定は PowerShell になる（調査①の 1-5）。',
+    'https://www.gnu.org/software/bash/')],
+  node3:['Node.js',T(L3,'comp',KC,
+    'JavaScript をブラウザの外（パソコン上）で動かす実行環境。公式は「非同期でイベント駆動の JavaScript の実行環境」と説明し、多数の接続を同時に扱うネットワークの道具作りを想定している。出典 [G5]',
+    '2つある。(1) フックのスクリプトの言語の候補。(2) Electron でアプリを作るときに開発に要るもの（層6）。',
+    '(1) では PowerShell・bash・Python と競合（未決）。(2) では Electron の開発に Node.js が要る（調査③の (g) の Electron）。three.js を公式が勧める npm で入れる場合は、Tauri でも Node.js が要る（調査の 5-5）。',
+    'https://nodejs.org/en/about')],
+  py3:['Python',T(L3,'comp',KC,
+    '初心者にも使いやすく、ほとんどの環境で動くプログラミング言語。標準の部品と、PyPI にある多数の追加の部品で、Web・データベース・GUI などを作れる。出典 [G6]',
+    '2つある。(1) フックのスクリプトの言語の候補。(2) tkinter・PySide6 でアプリを作るときの実行環境（層6）。',
+    '(1) では PowerShell・bash・Node.js と競合（未決）。(2) では、tkinter は Python 標準、PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。',
+    'https://www.python.org/about/')],
+  file:['セッションごとのファイル',T(L4,'dec','決定済み（とりあえずの決定）',
+    'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 回の起動）ごとに別のファイルにする。',
+    '決定済み（「参考文献を確認していないためとりあえずの決定」。docs/qa_log.md）。書く中身は session_id・状態・時刻だけ。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。',
+    '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読む（未決。調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
+  http:['手元の HTTP',T(L4,'drop','採らなかった',
+    'フックのスクリプトが、同じパソコン内の HTTP の宛先（127.0.0.1）へ状態を送り、アプリが受け取る方法。',
+    '採らなかった。',
+    '先行例は調査④の [72][74]。ファイルの受け渡しなら、ネットワークの待ち受けは要らない（調査③の 3-3）。',null)],
+  electron:['Electron',T(L5,'comp',KC,
+    'JavaScript・HTML・CSS でデスクトップのアプリを作る枠組み。ブラウザの中核（Chromium）と Node.js を同梱し、Windows・macOS・Linux で動くアプリにする。出典 [G7]',
+    'ウィンドウを作る基盤の候補。透過・最前面・クリックの透過などの設定がある（調査③の 3-2）。Web の描画なので three.js と three-vrm を使える見込み（docs/architecture_options.md の 3）。',
+    'Tauri・Godot・tkinter・PySide6 と競合（未決）。Chromium を同梱するので配る物が大きい見込み（docs/architecture_options.md の 3）。常駐の負荷の公式の数値は無い（調査③の 3-3）。透過のウィンドウはリサイズ不可・DevTools を開くと透過しない（調査③の 3-2 [35]）。',
+    'https://www.electronjs.org/')],
+  tauri:['Tauri',T(L5,'comp',KC,
+    '小さく速いデスクトップ・モバイルのアプリを作る枠組み。画面は HTML・JavaScript・CSS で作り、裏側は Rust などで書く。OS 標準の webview（Web の表示部品）を使うので、アプリが小さくなると公式は述べる。出典 [G8]',
+    'ウィンドウを作る基盤の候補。Web の描画なので three.js と three-vrm を使える見込みがあり、先行例が 1 件ある（調査④の [74]）。',
+    'Electron・Godot・tkinter・PySide6 と競合（未決）。クリックの透過は真偽値の切り替えだけで、透明な部分だけを通す機能は実装しないと Tauri のメンバーが答えている（調査の 5-5 [84]）。Windows で影・白い枠・作成時の白いちらつきの注意がある（調査③の 3-2 [43]）。WebGL の公式の明記は確かめられていない（調査の 5-5）。',
+    'https://v2.tauri.app/start/')],
+  godot:['Godot',T(L5,'comp',KC,
+    '2D・3D のゲームを作る、無料のオープンソースのエンジン。デスクトップ・モバイル・Web に書き出せ、スクリプトは GDScript・C#・C++ などで書く。出典 [G9]',
+    'ウィンドウを作る基盤の候補。透過・最前面・部分的なクリックの透過を、エンジンの設定で持つ（調査③の 3-2）。',
+    'Electron・Tauri・tkinter・PySide6 と競合（未決）。VRM を公式の機能として読み込める記述は確かめられていない（調査③の 3-2 [55][56]）。Windows では、部分的なクリックの透過の領域の外が描かれない（調査③の 3-2 [52]）。',
+    'https://godotengine.org/')],
+  tkinter:['tkinter',T(L5,'comp',KC,
+    'Python に標準で付く、ウィンドウやボタンを作る部品（GUI の道具）。Tcl/Tk という GUI の道具を Python から使えるようにしたもの。出典 [G10]',
+    'ウィンドウを作る基盤の候補。Windows では透明にする色を 1 色指定して透過する（調査③の 3-2 [58]）。実例は調査④の [71]。',
+    'Electron・Tauri・Godot・PySide6 と競合（未決）。クリックの透過と 3D の手段は、公式の文書で確かめられていない（調査③の 3-4）。',
+    'https://docs.python.org/3/library/tkinter.html')],
+  pyside6:['PySide6',T(L5,'comp',KC,
+    'Qt（GUI の大きな枠組み）を Python から使えるようにしたもの。正式名は Qt for Python。公式のページから読み取れたのは、QtCore・QtGui・QtNetwork などの部品の一覧が載っていることまでで、プロジェクトの説明の文は読み取れなかった。出典 [G11]',
+    'ウィンドウを作る基盤の候補。透過・最前面・全体のクリックの透過の設定がある（調査③の 3-2 [63]）。',
+    'Electron・Tauri・Godot・tkinter と競合（未決）。Qt のモジュールのライセンスは LGPL v3・GPL v3・商用で、Qt Quick 3D は GPL v3 または商用（調査③の 3-3 [65][67]）。PySide6 自身のライセンスは確かめられていない（調査③の 3-4）。',
+    'https://doc.qt.io/qtforpython-6/')],
+  node6:['Node.js（Electron のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    '層3の Node.js を参照。出典 [G5]',
+    'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。',
+    '層3では、フックのスクリプトの言語としても候補に挙がっている。',
+    'https://nodejs.org/en/about')],
+  rust:['Rust（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    '信頼性と効率を両立するプログラミング言語。実行時の管理の仕組み（ガベージコレクタ）が無く速く、メモリや並行処理の誤りをコンパイルの時点で防ぐ設計。パッケージ管理・ビルドの道具も付く。出典 [G13]',
+    'Tauri の裏側を書く言語。Windows では MSVC のツールチェインの Rust が要る（調査③の 3-2 の Tauri の (g) [45]）。',
+    'Tauri を選ぶと決まる。JavaScript と Rust の 2 つの言語を扱うことになる（docs/architecture_options.md の 4）。',
+    'https://www.rust-lang.org/')],
+  cpp:['Microsoft C++ Build Tools（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    'C++ のプログラムをビルドする（機械が実行できる形に変換する）ための Microsoft の道具。公式サイトは取得できず、この説明は手元の資料だけに基づく（出典 [G14]）。',
+    'Windows で Tauri を使うとき、開発に要る（調査③の 3-2 の Tauri の (g) [45]）。',
+    'Tauri を選ぶと決まる。',
+    'https://visualstudio.microsoft.com/visual-cpp-build-tools/','開けなかった')],
+  wv2:['WebView2（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    'Web の技術（HTML・CSS・JavaScript）をアプリの中に埋め込む Microsoft の部品。描画エンジンに Microsoft Edge（Chromium）を使う。出典 [G12]',
+    'Windows で Tauri が画面を表示するのに使う（調査の 5-1 [75]）。Windows 10 1803 以降と新しい版は同梱済み（調査③の 3-2 の Tauri の (g) [45]）。',
+    'Tauri を選ぶと決まる。WebGL・GPU の記述は、公式のこのページにも無い（調査の 5-5 [87]）。',
+    'https://learn.microsoft.com/en-us/microsoft-edge/webview2/')],
+  py6:['Python（tkinter・PySide6 のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    '層3の Python を参照。出典 [G6]',
+    'tkinter は Python に標準で付く（調査③の 3-3）。PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。',
+    '層3では、フックのスクリプトの言語としても候補に挙がっている。',
+    'https://www.python.org/about/')],
+  godoted:['Godot のエディタ（Godot のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+    '層5の Godot を参照。ゲームの部品の配置・設定・書き出しを行う、Godot の作業用の画面。出典 [G9]',
+    'Godot を基盤にするとき、アプリを作り、書き出す道具。書き出したアプリにはエンジンのコピーが入り、MIT の表示を残す（調査②の Godot の節 [7]）。',
+    'Godot を選ぶと決まる。',
+    'https://godotengine.org/')],
+  threejs:['three.js',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+    'ブラウザなどの Web の画面で 3D の絵を描く JavaScript のライブラリ（部品集）。公式サイトの内容は、ドキュメント・例・エディタ・事例へのリンクが中心で、定義の文は明記されていない。出典 [G15]',
+    '段階3で 3D の VRM モデルを表示する土台。Electron・Tauri の画面（Web の技術）で使う（docs/architecture_options.md の 2）。',
+    'MIT ライセンス（調査②の 2-1 [17]）。公式が多くの人に勧める導入は npm（Node.js が要る）。手元にファイルを置いて npm 無しで読む形は、公式の導入のページに書かれていない（調査の 5-3・5-5 [83]）。CDN から読む形は、起動のたびに外部と通信する（調査の 5-3）。',
+    'https://threejs.org/')],
+  threevrm:['@pixiv/three-vrm',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+    'three.js で VRM のモデルを読み込んで使うためのライブラリ。公式は「Use VRM on Three.js」と書く。出典 [G16]',
+    '段階3で VRM のアバターを three.js の画面に出す。調査④の [74] が Tauri で使っている先行例。',
+    'MIT ライセンス（調査②の 2-1 [18][19]）。表示するモデルの条件は、モデル側のメタ情報・配布元の規約で決まる（調査②の 2-2 の「three.js と @pixiv/three-vrm」の節 [18]）。',
+    'https://github.com/pixiv/three-vrm')],
+  vrm:['VRM（形式）',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+    'VR 向けの人型の 3D アバターのファイル形式。仕様は VRM コンソーシアムが管理している。出典 [G17]',
+    '段階3の 3D モデルの形式。three-vrm が読み込む。',
+    'Godot は VRM を公式の機能として読み込める記述が確かめられていない（調査③の 3-2 [55][56]）。VRM モデルのライセンスの仕組みは、仕様側を確かめていない（調査②の 2-4）。',
+    'https://vrm.dev/en/')],
+  krita:['Krita',T(L8,'comp',KC,
+    '無料のオープンソースのお絵かきソフト。ブラシ・レイヤー・アニメーションの道具がそろう。出典 [G18]',
+    '状態ごとの静止画（段階1）を描く道具の候補。',
+    'GPL v3。どんな目的でも無料で、作ったものは作者のもの（調査②の 2-2 [2]）。同梱のブラシ等の条件は未確認（調査②の 2-4）。',
+    'https://krita.org/en/')],
+  inkscape:['Inkscape',T(L8,'comp',KC,
+    '無料のオープンソースのベクターグラフィックス（拡大しても荒れない線と面の絵）のエディタ。イラスト・Web デザイン向けで、多くのファイル形式を扱える。出典 [G19]',
+    '状態ごとの絵（SVG）を描く道具の候補。',
+    'GPL 系。商用利用の明記と、作った SVG の扱いは公式で確かめられていない（調査②の 2-2・2-4）。',
+    'https://inkscape.org/')],
+  svg:['Claude が書く SVG',T(L8,'comp',KC,
+    'ツールではない。SVG は文字（コード）で絵を表すファイル形式で、Claude が直接書くことができる。',
+    '仮の絵の案。描画ツールを導入せずに済む（docs/idea_origin.md の分岐点3）。',
+    'Claude の機能で作った画像の権利・利用条件は、使う前に確かめる（docs/idea_origin.md）。',null)],
+  free:['フリー素材',T(L8,'comp',KC,
+    'ツールではない。配布されている無料の絵。',
+    '仮の絵の案。',
+    '再配布の条件を確かめる。リポジトリに入れないなら local/ に置く（docs/idea_origin.md の分岐点3）。',null)],
+  live2d:['Live2D',T(L9,'later',KL,
+    '描いた 2D の絵を動かすソフト。公式は Cubism Editor を「Software that directly animates your original drawings」と説明する。アプリやゲーム・VTuber の配信などに使われ、SDK でアプリに組み込める。出典 [G20]',
+    '段階2の 2D の動きの候補。',
+    'Inochi2D と競合。無償版でも商用が使えるのは年間売上 1,000 万円未満の個人・小規模事業者など、売上の条件がある（調査②の 2-2 [8][9]）。SDK で公開するときは許諾が要り、アバターのようなアプリは「拡張型アプリ」に当たるかを要確認（調査②の 2-2 [11][12]）。サンプルモデルは再配布が原則禁止（調査②の 2-2 [10]）。',
+    'https://www.live2d.com/en/')],
+  inochi2d:['Inochi2D',T(L9,'later',KL,
+    '2D の絵を動かす「リアルタイムの 2D パペットアニメーションの枠組み」。平らなイラストを 2D のメッシュと層で動かし、VTuber・ゲーム・SNS 向けのアニメーションに使える。出典 [G21]',
+    '段階2の 2D の動きの候補。',
+    'Live2D と競合。Creator・Session は BSD-2-Clause。Session は開発の途中で本番向けではないと README が述べる（調査②の 2-2 [13][14]）。例のモデルは CC 表示で、再配布の明記はない（調査②の 2-2 [15]）。',
+    'https://inochi2d.com/')],
+  vroid:['VRoid Studio',T(L10,'later',KL,
+    '公式サイトは自動取得できず（403）、読めなかった。手元の資料では、3D のキャラクターモデルを作るソフトで、公式サイトと Steam から無料でダウンロードできると、公式以外の記事が述べている（出典 [G22]。調査②の 2-2 の推定の節 [29]）。',
+    '段階3の 3D モデルを作る道具の候補。',
+    'Blender と競合。利用規約は公式で確かめられていない。本体・成果物・同梱素材のすべてが未確認（調査②の 2-2・2-4）。',
+    'https://vroid.com/en/studio','開けなかった')],
+  blender:['Blender',T(L10,'later',KL,
+    '公式サイトは自動取得できず（403）、読めなかった。手元の資料で確かめられた事実は、公式のリポジトリが、Blender は GNU GPL で、GPL 以外のライセンスでは提供されないと述べることだけ（出典 [G23]。調査②の 2-2 [5]）。「何をするソフトか」は手元の資料に記述が無いので、ここには書かない。',
+    '段階3の 3D モデルを作る道具の候補。',
+    'VRoid Studio と競合。成果物・同梱アセットの扱いは公式で確かめられていない（調査②の 2-2・2-4）。',
+    'https://www.blender.org/','開けなかった')],
+  voicevox:['VOICEVOX',T(L11,'later',KL,
+    '無料で使える、中品質の文章の読み上げ・歌声合成のソフト。Windows・Mac・Linux で動き、抑揚を細かく調整できる。出典 [G24]',
+    '段階4の音声の候補。エンジンは手元の HTTP のサーバーで、文を送ると WAV の音声を返す（調査の 5-4 [80]）。',
+    'Piper・OS 標準の読み上げと競合（未決）。ソフトの規約とキャラクターごとの規約の 2 段で、クレジット表記が要る（調査②の 2-2 [20][22]）。画面の側から直接呼ぶと Origin の制限に当たりうるので、アプリの裏側から呼ぶ（調査の 5-4 [80]）。',
+    'https://voicevox.hiroshiba.jp/')],
+  piper:['Piper',T(L11,'later',KL,
+    '「fast and local neural text-to-speech engine」（速い、手元の音声合成エンジン）。文章を自分のパソコンの上で音声にする。出典 [G25]',
+    '段階4の音声の候補。Web のサーバーとして呼べ、対応言語に日本語（ja_JP）がある（調査の 5-4 [81][82]）。',
+    'VOICEVOX・OS 標準の読み上げと競合（未決）。エンジンは GPL-3.0-or-later で、声のモデルごとに条件が違い、MODEL_CARD で確かめる（調査②の 2-2 [24]）。日本語の声のモデルの名前と条件は未確認（調査の 5-6）。',
+    'https://github.com/OHF-Voice/piper1-gpl')],
+  osvoice:['OS 標準の読み上げ',T(L11,'later',KL,
+    'パソコンの OS に付いている読み上げの機能。ツールではない。',
+    '段階4の音声の候補（docs/idea_origin.md の段階4）。',
+    '未調査。手元の資料では調べていない。',null)],
+  git:['Git',T(L12,'must',KM,
+    'ファイルの変更の履歴を残す、無料のオープンソースの分散型バージョン管理システム。小さな規模から大きな規模まで使え、「lightning fast」（非常に速い）を設計の目標にしている。出典 [G26]',
+    '作ったものの履歴の管理。すでに使っている。',
+    '競合なし。公開するときは、追跡するファイルの内容に加え、コミットの author・committer 欄も点検する（CLAUDE.md）。',
+    'https://git-scm.com/')],
+  github:['GitHub',T(L12,'must',KM,
+    'コードの置き場（リポジトリ）をインターネット上で預かり、レビューやチームでの作業を支える開発者向けのサービス。公式は「The complete developer platform to build, scale, and deliver secure software」と書く。出典 [G27]',
+    'アバターと作り方の手順の公開先。すでに使っている。',
+    '競合なし。','https://github.com/about')]
+  };
+
+  var wrap=document.getElementById('mapwrap'), map=document.getElementById('map'), det=document.getElementById('detail');
+  wrap.hidden=false;
+  var sel=null, fil=null;
+
+  function row(dl,label,text){
+    var dt=document.createElement('dt'); dt.textContent=label;
+    var dd=document.createElement('dd'); dd.textContent=text;
+    dl.appendChild(dt); dl.appendChild(dd); return dd;
+  }
+  function show(id,btn){
+    var e=D[id]; if(!e) return;
+    var d=e[1];
+    if(sel) sel.setAttribute('aria-pressed','false');
+    sel=btn; btn.setAttribute('aria-pressed','true');
+    det.textContent='';
+    var h=document.createElement('h3'); h.textContent=e[0]; det.appendChild(h);
+    var m=document.createElement('p'); m.className='meta'; m.textContent=d.layer+' ／ 区分: '+d.kubun; det.appendChild(m);
+    var dl=document.createElement('dl');
+    row(dl,'何をするものか',d.what);
+    row(dl,'このプロジェクトでの役割',d.role);
+    row(dl,'競合する候補・注意点',d.note);
+    var dd=row(dl,'公式サイト','');
+    if(d.url){
+      var a=document.createElement('a'); a.href=d.url; a.target='_blank'; a.rel='noopener noreferrer'; a.textContent=d.url;
+      dd.appendChild(a);
+      if(d.urlNote) dd.appendChild(document.createTextNode('（'+d.urlNote+'）'));
+    } else { dd.textContent='—'; }
+    det.appendChild(dl);
+    try{ det.scrollIntoView({block:'nearest'}); }catch(x){}
+  }
+  map.addEventListener('click',function(ev){
+    var b=ev.target.closest('.tool'); if(b && b.dataset.id) show(b.dataset.id,b);
+  });
+  wrap.querySelectorAll('.lg').forEach(function(b){
+    b.addEventListener('click',function(){
+      var f=b.dataset.f;
+      if(fil===f){ fil=null; map.removeAttribute('data-filter'); }
+      else { fil=f; map.setAttribute('data-filter',f); }
+      wrap.querySelectorAll('.lg').forEach(function(x){ x.setAttribute('aria-pressed', x.dataset.f===fil?'true':'false'); });
+    });
+  });
+})();
+</script>
+</body>
+</html>

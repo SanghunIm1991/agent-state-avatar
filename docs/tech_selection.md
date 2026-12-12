@@ -1,6 +1,6 @@
 # 技術選定の調査
 
-元アイデア（`docs/idea_origin.md`）の「技術選定で調べること」を、公式ドキュメントの一次情報だけで調べた結果をまとめる。調査日は 2026-12-12。主張ごとに出典の番号（末尾の「出典」の一覧）を付けている。出典の文は丸写しせず、自分の言葉で要約した。ただし VRoid Studio と Blender の一部は、ユーザーの判断で公式以外の情報による推定を区別して載せた（2-2 の「推定」の節。QA表 2026-12-12）。調査④は、各 OSS の公式のリポジトリ自身を一次情報とした（4 の冒頭）。
+元アイデア（`docs/idea_origin.md`）の「技術選定で調べること」を、公式ドキュメントの一次情報だけで調べた結果をまとめる。調査日は 2026-12-12。主張ごとに出典の番号（末尾の「出典」の一覧）を付けている。出典の文は丸写しせず、自分の言葉で要約した。ただし VRoid Studio と Blender の一部は、ユーザーの判断で公式以外の情報による推定を区別して載せた（2-2 の「推定」の節。QA表 2026-12-12）。調査④は、各 OSS の公式のリポジトリ自身を一次情報とした（4 の冒頭）。節5の 5-5 は、公式の文書に加えて Tauri の公式のリポジトリの issue を読み、メンバーの発言だけを Tauri の見解として扱った（5-5 の冒頭）。
 
 ## 1. Claude Code のフック（状態の検知）
 
@@ -388,6 +388,54 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - 6 件の依存するパッケージのライセンス。
 - [74] が同梱する VRM のモデルと、Kokoro のモデル・声のライセンス（リポジトリに記載なし。使うなら提供元で確かめる）。
 
+## 5. 構成案のための補足（Electron と Tauri の比較・音声とのつなぎ方）
+
+話し合いで、分岐点 2 を全体の構成案を見て決めることになり、構成案に効く 4 点を、公式の文書（提供元のドメインと公式のリポジトリ）で調べた。調査日は 2026-12-12。ページを読む道具には、主張ごとに原文の短い文を返させ、それと照らして書いた。原文の文は自分の言葉で要約した。
+
+### 5-1. Tauri の webview の 3D と、クリックの部分の透過
+
+- **webview**: Tauri は Windows で WebView2 を使い、WebView2 は Microsoft Edge、つまり Chromium を元にしている [75]。ただし、このページに WebGL・GPU の記載は無い [75]。Chromium を元にしているので three.js が動く見込みは高いが、Tauri の公式の文書で WebGL を明記した記述は、今回も確かめられなかった。実例として、調査④の [74] が Tauri で three.js と three-vrm を使っている（動くことを公式が保証したものではない）。
+- **クリックの透過**: `setIgnoreCursorEvents(ignore)` の説明は「カーソルのイベントの振る舞いを変える」で、引数は真偽値だけ。全体か一部か、プラットフォームごとの違いの記述は無い [44]。ウィンドウの一部の範囲・形を指定してクリックを通す API は、window の JavaScript API のページ（読めたのは全体の約 3 分の 2 まで）には無かった [44]。つまり、キャラクターの上だけクリックを受けるには、Electron の公式の例 [37] と同じく、カーソルの位置に合わせて真偽値を切り替える処理を自分で書くことになる見込み（その処理を Tauri で書いた公式の例は確かめていない）。
+- **右クリックのメニュー**: メニューの API の `Menu.popup()` が、指定したウィンドウにコンテキストメニューとして出す。位置を省くと、マウスの今の位置に出る。この API が使うコマンドは、既定で有効の権限の組 `core:menu:default` に含まれ、追加の設定は要らない [76]。
+
+### 5-2. Electron のファイルの監視と右クリックのメニュー
+
+- **main プロセス**: main プロセスは Node.js の環境で動き、Node.js の API をすべて使える [79]。
+- **ファイルの監視**: Node.js の `fs.watch` は、プラットフォームの間で完全には一貫せず、使えない場面がある、と公式が注意している。Windows では `ReadDirectoryChangesW` に依り、監視しているフォルダを移動・名前の変更すると通知が来ない [78]。`fs.watchFile` は stat による定期の確認（既定の間隔は 5007 ミリ秒）で、遅く信頼性も劣るので、できれば `fs.watch` を使うよう勧めている [78]。調査④の [70] は、どちらも使わず 600 ミリ秒ごとにファイルを読んでいる。監視の通知を使うか、一定の間隔で読むかは、設計で決める（同じことは Tauri の `fs` の監視 [50] にも当てはまる）。
+- **右クリックのメニュー**: `Menu` は main プロセスの部品で、`menu.popup()` がウィンドウにコンテキストメニューを出す [77]。
+
+### 5-3. three.js と three-vrm を npm 無しで使えるか
+
+- three-vrm の README は、使い方を「HTML から」と「npm で」の 2 つに分けている。「HTML から」は、CDN（jsDelivr）から import map で three.js（例は 0.186.0）・three.js の追加の部品（`GLTFLoader`）・three-vrm を読み込む例を示す [18]。npm の道は `npm install three @pixiv/three-vrm` [18]。
+- CDN から読む形は、アプリを起動するたびに外部と通信するので、手元で完結する方針には合わない。同じファイルを手元に置いて読む形が考えられるが、three.js・three-vrm の公式の文書でそのやり方を確かめていない（最初に試した導入のページの URL は 404 だった。正しい URL で読んだ結果は 5-5）。ファイルを手元に置くなら、MIT の表示を残す（調査② [17][19]）。
+- つまり、npm 無しでも作れる見込みはあるが、公式の手順として確かめたのは CDN の形だけである。Electron は開発に Node.js が要るので [39]、この点は Electron では差にならず、Tauri で Node.js を避けられるかどうかにだけ関わる。
+
+### 5-4. 音声合成と基盤のつなぎ方（段階 4）
+
+- **VOICEVOX**: エンジンの実体は HTTP のサーバーで、要求を送れば音声を合成できる [80]。README の例と文書の URL は `127.0.0.1:50021` を使う（既定の値としての明記は無い。待ち受けるホストは `--host` か環境変数 `VV_HOST` で指定できる）[80]。合成は、`/audio_query` に文を送って得た結果を `/synthesis` に送り、WAV を受け取る 2 段の流れ [80]。安全のため、`localhost`・`127.0.0.1`・`app://`・ブラウザの拡張・Origin 無し以外の Origin からの要求は受け付けない（`--cors_policy_mode`・`--allow_origin` で変えられる）[80]。エンジンのライセンスは、LGPL v3 と、ソースの公開が要らない別のライセンスの二重 [80]。
+- **Piper**: 使い方は、コマンドライン・Python の API・Web のサーバー・C/C++ の API の 4 つ [23]。Web のサーバーはポート 5000 で動き（`--host`・`--port` で変えられる）、`/synthesize` に JSON で文を送る [81]。待ち受けるホストの既定値は書かれていない [81]。対応する言語の一覧に日本語（`ja_JP`）がある。声のモデルの名前は、このページには無い [82]。
+- **基盤との関係**: どちらも手元の HTTP のサーバーとして呼べるので、Electron の main プロセス（Node.js）[79] からも、Tauri の Rust 側からも呼べる見込みで、基盤を選ぶ制約にはならない。ただし、VOICEVOX を画面の側（webview）から直接呼ぶと、Origin の制限に当たりうる。Tauri の画面の Origin が何になるかは確かめていない。Origin の無い要求は受け付ける [80] ので、main プロセス・Rust 側から呼ぶ形にすれば、この制限を避けられる。
+- **待ち受けの範囲**: VOICEVOX・Piper の Web のサーバーは、どちらも待ち受けるホストを指定できる [80][81]。手元に限るなら `127.0.0.1` を明示する（既定値は、どちらの文書でも確かめていない）。
+
+### 5-5. 追加の調べ（未確認の点を詰める）
+
+作者の方針（確かめきれていないことは判断の基準にしない）を受けて、5-1 と 5-3 の未確認の点を追加で調べた。調査日は 2026-12-12。公式の文書に加え、Tauri の公式のリポジトリの issue（要望・不具合の報告）を読んだ。issue の中の発言は、Tauri のメンバーの印（Member）が付いたものだけを Tauri 側の見解として扱う。
+
+- **WebView2 の描画**: Microsoft の WebView2 の紹介のページは、WebView2 が Microsoft Edge を描画のエンジンとして使い、最新の Chromium に頼れる、と述べる [87]。WebGL・GPU の記述は、このページにも無い [87]。Tauri の公式の文書・Microsoft の WebView2 の紹介のページのどちらにも、WebGL の明記は見つからなかった。
+- **Tauri のクリックの部分の透過**:
+  - 透明な部分だけクリックを通す機能の要望 [84] に、Tauri のメンバーが「これは実装しない」と答え、代わりに、必要に応じて無視のモードを切り替えるやり方を示した。この要望は、重複として閉じられた [84]。
+  - `setIgnoreCursorEvents` に、Electron の `forward`（無視している間もマウスの動きをページに渡す）に当たる仕組みを足す要望 [85] は、開いたまま。Tauri のメンバーは、作れるとは約束できない、と書いている [85]。つまり Tauri では、無視している間はページがマウスの動きを受け取れず、カーソルの位置を別の方法で調べて切り替える必要がある（[85] の要望の理由）。
+  - Windows 10 で、透過・最前面のウィンドウの `set_ignore_cursor_events` を切り替えるときに、透明な部分が黒くなるという不具合の報告がある [86]。開いたままで、原因は報告者の仮説、Tauri のメンバーの確認は無い [86]。
+  - 比べるときの注意: Electron の側の不具合の報告（issue）は調べていない。Tauri の issue だけを数えると、Tauri に不利に偏る。
+- **three.js の導入**: 公式の導入のページは、「npm とビルドの道具で入れる」と「CDN から読み込む」の 2 つを示し、多くの人には npm の方を勧める [83]。CDN の例は jsDelivr の URL だけで、ファイルを手元に置く形は書かれていない [83]。また、作る機能の一部はファイルを直接開いた形では安全上の理由で動かないので、手元のサーバーで配る必要がある、と述べる [83]。つまり、公式が勧める道（npm）では、Electron でも Tauri でも Node.js が要る。
+
+### 5-6. 確かめられなかったこと（未確認）
+
+- WebView2・Tauri での WebGL の公式の明記（5-5 のとおり、どちらの公式の文書にも無い）。Tauri の画面の Origin。window の API のページの残りの約 3 分の 1。
+- three.js・three-vrm のファイルを手元に置いて npm 無しで読む公式の手順（公式の導入のページには無い [83]）。Electron・Tauri のアプリの中では、ファイルを直接開く形と手元のサーバーのどちらに当たるか。
+- Electron の側の、透過・最前面のウィンドウやクリックの透過の不具合の報告。
+- VOICEVOX・Piper の待ち受けるホストの既定値。Piper の日本語の声のモデルの名前と、その声のライセンス（調査②の MODEL_CARD のたどり方 [24] で確かめる）。VOICEVOX のキャラクターごとの規約（調査②）。
+
 ## 出典
 
 | 番号 | ページ名 | URL | 取得日 |
@@ -466,6 +514,19 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 | [72] | GitHub「nervouna/claude-pet」（README・LICENSE・`scripts/hooks.mjs`・`src/main/server.js`・`src/main/main.js`・`src/renderer/model.js`） | https://github.com/nervouna/claude-pet | 2026-12-12 |
 | [73] | GitHub「xtrimsystems/claude-pet」（README・LICENSE・`hooks/state-hook.sh`・`claude_bridge.py`・`main.py`・`pet_window.py` の前半・`sprites/README.md`） | https://github.com/xtrimsystems/claude-pet | 2026-12-12 |
 | [74] | GitHub「Kunnatam/V1R4」（README・LICENSE・`server/hooks/notify.sh`・`server/hooks/status.sh`・`src-tauri/tauri.conf.json`・`package.json`・`server/pyproject.toml`・`server/src/claude_voice/server.py`） | https://github.com/Kunnatam/V1R4 | 2026-12-12 |
+| [75] | Tauri v2「Webview Versions」 | https://v2.tauri.app/reference/webview-versions/ | 2026-12-12 |
+| [76] | Tauri v2「JavaScript API: menu」（前半 約 8 万字まで） | https://v2.tauri.app/reference/javascript/api/namespacemenu/ | 2026-12-12 |
+| [77] | Electron Docs「Menu」（API） | https://www.electronjs.org/docs/latest/api/menu | 2026-12-12 |
+| [78] | Node.js Docs「File system」（`fs.watch`・`fs.watchFile` の節） | https://nodejs.org/api/fs.html | 2026-12-12 |
+| [79] | Electron Docs「Process Model」 | https://www.electronjs.org/docs/latest/tutorial/process-model | 2026-12-12 |
+| [80] | VOICEVOX「voicevox_engine」README（GitHub） | https://github.com/VOICEVOX/voicevox_engine | 2026-12-12 |
+| [81] | piper1-gpl「docs/API_HTTP.md」 | https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/API_HTTP.md | 2026-12-12 |
+| [82] | piper1-gpl「docs/VOICES.md」 | https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/VOICES.md | 2026-12-12 |
+| [83] | three.js manual「Installation」 | https://threejs.org/manual/pages/installation.html | 2026-12-12 |
+| [84] | tauri-apps/tauri issue #13070「Transparent Window Support Click-Through」 | https://github.com/tauri-apps/tauri/issues/13070 | 2026-12-12 |
+| [85] | tauri-apps/tauri issue #6164「Add forward option to `setIgnoreCursorEvents`」 | https://github.com/tauri-apps/tauri/issues/6164 | 2026-12-12 |
+| [86] | tauri-apps/tauri issue #15947（Windows 10 の透過・最前面のウィンドウが黒くなる不具合の報告） | https://github.com/tauri-apps/tauri/issues/15947 | 2026-12-12 |
+| [87] | Microsoft Learn「Introduction to Microsoft Edge WebView2」 | https://learn.microsoft.com/en-us/microsoft-edge/webview2/ | 2026-12-12 |
 
 [1] の本文中の節の見出しは、本文の各主張の末尾に括弧で示した。取得は、ページを読む道具（WebFetch）が小さなモデルで要約して返す形で、ページ全体（約 30 万字）を範囲を分けて複数回読んだ。要約を通しているため、細かい条件の書きぶりは原文との差がありうる。
 
