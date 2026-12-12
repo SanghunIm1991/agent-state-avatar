@@ -1,0 +1,17 @@
+# OS・エディタが作るファイル
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~
+
+# Claude Code の個人の設定（共有する設定は .claude/settings.json）
+.claude/settings.local.json
+
+# push 前の点検で使う、追跡しない語の一覧
+.push_scan_local.txt
+
+# 公開しない素材・下書きを手元にだけ置くフォルダ
+local/
