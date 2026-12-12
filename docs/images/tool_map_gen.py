@@ -106,27 +106,29 @@ frame("L3", x3 - FP, y3f, 4 * CW + 3 * CG + 2 * FP, BH + 2 * FP)
 layer_label(y3f + 4, ["3. フックの", "スクリプトの言語"])
 # 層4
 y4 = y3f + BH + 2 * FP + GAP
-box("file", MC - 100, y4, 200, BH + 4, "decided", ["セッションごとのファイル", "（とりあえずの決定）"])
+box("file", MC - 100, y4, 200, BH + 4, "decided", ["セッションごとのファイル", "（試作で使う）"])
 box("http", MC + 120, y4, 200, BH + 4, "rejected", ["手元の HTTP"])
 layer_label(y4 + 3, ["4. 状態の受け渡し"])
 # 層5（枠の上下を広めにとり、右の列からの矢印を2本受ける）
 y5f = y4 + BH + 4 + GAP
 FP5 = 18
 y5 = y5f + FP5
+# 基盤は Electron に決めた（docs/qa_log.md 2026-12-12）。ほかの4つは採らなかった
 for i, (bid, name) in enumerate([("electron", "Electron"), ("tauri", "Tauri"), ("godot", "Godot"),
                                  ("tk", "tkinter"), ("pyside", "PySide6")]):
-    box(bid, COL[i], y5, CW, BH, "compete", [name])
+    box(bid, COL[i], y5, CW, BH, "decided" if bid == "electron" else "rejected", [name])
 frame("L5", MX0 - FP, y5f, MX1 - MX0 + 2 * FP, BH + 2 * FP5)
 layer_label(y5f + 8, ["5. ウィンドウを作る", "仕組み（基盤）"])
 # 層6（各基盤の真下に、その基盤のものだけ）
 y6 = y5f + BH + 2 * FP5 + GAP
 G6 = 8
 box("node6", COL[0], y6, CW, BH, "must", ["Node.js", "（層3と同じ）"])
-box("rust", COL[1], y6, CW, BH, "must", ["Rust"])
-box("msvc", COL[1], y6 + BH + G6, CW, BH, "must", ["Microsoft C++", "Build Tools"])
-box("webview2", COL[1], y6 + 2 * (BH + G6), CW, BH, "must", ["WebView2"])
-box("godoted", COL[2], y6, CW, BH, "must", ["Godot のエディタ"])
-box("py6", COL[3], y6, COL[4] + CW - COL[3], BH, "must", ["Python", "（層3と同じ）"])
+# 採らなかった基盤のときに要るものは「採らなかった」
+box("rust", COL[1], y6, CW, BH, "rejected", ["Rust"])
+box("msvc", COL[1], y6 + BH + G6, CW, BH, "rejected", ["Microsoft C++", "Build Tools"])
+box("webview2", COL[1], y6 + 2 * (BH + G6), CW, BH, "rejected", ["WebView2"])
+box("godoted", COL[2], y6, CW, BH, "rejected", ["Godot のエディタ"])
+box("py6", COL[3], y6, COL[4] + CW - COL[3], BH, "rejected", ["Python", "（層3と同じ）"])
 layer_label(y6 - 2, ["6. 基盤を動かす・", "作るのに要るもの"], sub=["（基盤を選ぶと決まる）"])
 y6end = y6 + 3 * BH + 2 * G6
 # 層7（Electron と Tauri の列の下にだけ）
@@ -136,8 +138,8 @@ w7 = COL[1] + CW - COL[0]
 for i, (bid, name) in enumerate([("three", "three.js"), ("threevrm", "@pixiv/three-vrm"), ("vrm", "形式 VRM")]):
     box(bid, COL[0], y7 + i * (H7 + G7), w7, H7, "must", [name])
 layer_label(y7 - 2, ["7. 画面の描画", "（段階3の 3D）"])
-text(COL[2], y7 + 22, "層7の3つは、Web の技術（Electron・Tauri）を選び、", size=11.5, fill="#333333")
-text(COL[2], y7 + 40, "VRM を表示する場合に必ず使う", size=11.5, fill="#333333")
+text(COL[2], y7 + 22, "層7の3つは、段階3で VRM を表示する場合に必ず使う", size=11.5, fill="#333333")
+text(COL[2], y7 + 40, "（基盤の Electron は Web の技術）", size=11.5, fill="#333333")
 y7end = y7 + 3 * H7 + 2 * G7
 # 層12（全体の下）
 y12 = y7end + GAP

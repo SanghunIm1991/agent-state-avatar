@@ -173,7 +173,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <button type="button" class="lg" data-f="later" aria-pressed="false"><span class="sw c-later"></span>後の段階で決める</button>
         <span class="arrow-key">矢印: 状態・データが流れる向き</span>
       </div>
-      <p class="sub">層6・層7は、基盤などを選んだ場合の『必ず使う』です。</p>
+      <p class="sub">決まったこと（2026-12-12）: 層5の基盤は Electron、層4の受け渡しは試作ではファイル（<a href="qa_log.md">qa_log.md</a>）。層6は、基盤を Electron に決めたので Node.js（版は 24）が『必ず使う』になり、ほかの基盤のためのものは『採らなかった』です。層7は、段階3で VRM を表示する場合の『必ず使う』です。</p>
 
       <div class="map" id="map">
         <div class="layer l1"><h3>1. 状態を出すもの</h3>
@@ -192,7 +192,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <div class="arr a3" aria-hidden="true">↓</div>
         <div class="layer l4"><h3>4. 状態の受け渡し</h3>
           <div class="items">
-            <button type="button" aria-pressed="false" class="tool c-dec" data-id="file">セッションごとのファイル<small>（とりあえずの決定）</small></button>
+            <button type="button" aria-pressed="false" class="tool c-dec" data-id="file">セッションごとのファイル<small>（試作で使う）</small></button>
             <button type="button" aria-pressed="false" class="tool c-drop" data-id="http">手元の HTTP</button>
           </div></div>
         <div class="arr a4" aria-hidden="true">↓</div>
@@ -200,21 +200,21 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <div class="layer l56"><h3>5. ウィンドウを作る仕組み（基盤）と、6. 基盤を動かす・作るのに要るもの</h3>
           <p class="hint">各基盤の下にあるのが、その基盤を選ぶと決まる層6のものです。</p>
           <div class="bases">
-            <button type="button" aria-pressed="false" class="tool c-comp b-el r1" data-id="electron">Electron</button>
+            <button type="button" aria-pressed="false" class="tool c-dec b-el r1" data-id="electron">Electron</button>
             <button type="button" aria-pressed="false" class="tool c-must b-el r2" data-id="node6">Node.js<small>層6・Electron のとき（層3と同じ）</small></button>
-            <button type="button" aria-pressed="false" class="tool c-comp b-ta r1" data-id="tauri">Tauri</button>
-            <button type="button" aria-pressed="false" class="tool c-must b-ta r2" data-id="rust">Rust<small>層6・Tauri のとき</small></button>
-            <button type="button" aria-pressed="false" class="tool c-must b-ta r3" data-id="cpp">Microsoft C++ Build Tools<small>層6・Tauri のとき</small></button>
-            <button type="button" aria-pressed="false" class="tool c-must b-ta r4" data-id="wv2">WebView2<small>層6・Tauri のとき</small></button>
-            <button type="button" aria-pressed="false" class="tool c-comp b-go r1" data-id="godot">Godot</button>
-            <button type="button" aria-pressed="false" class="tool c-must b-go r2" data-id="godoted">Godot のエディタ<small>層6・Godot のとき</small></button>
-            <button type="button" aria-pressed="false" class="tool c-comp b-tk r1" data-id="tkinter">tkinter</button>
-            <button type="button" aria-pressed="false" class="tool c-comp b-py r1" data-id="pyside6">PySide6</button>
-            <button type="button" aria-pressed="false" class="tool c-must py-span r2" data-id="py6">Python<small>層6・tkinter・PySide6 のとき（層3と同じ）</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-ta r1" data-id="tauri">Tauri</button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-ta r2" data-id="rust">Rust<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-ta r3" data-id="cpp">Microsoft C++ Build Tools<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-ta r4" data-id="wv2">WebView2<small>層6・Tauri のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-go r1" data-id="godot">Godot</button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-go r2" data-id="godoted">Godot のエディタ<small>層6・Godot のとき</small></button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-tk r1" data-id="tkinter">tkinter</button>
+            <button type="button" aria-pressed="false" class="tool c-drop b-py r1" data-id="pyside6">PySide6</button>
+            <button type="button" aria-pressed="false" class="tool c-drop py-span r2" data-id="py6">Python<small>層6・tkinter・PySide6 のとき（層3と同じ）</small></button>
           </div></div>
 
         <div class="layer l7"><h3>7. 画面の描画（段階3の 3D）</h3>
-          <p class="hint">層7の3つは、Web の技術（Electron・Tauri）を選び、VRM を表示する場合に必ず使う</p>
+          <p class="hint">層7の3つは、段階3で VRM を表示する場合に必ず使う（基盤の Electron は Web の技術）</p>
           <div class="items">
             <button type="button" aria-pressed="false" class="tool c-must" data-id="threejs">three.js</button>
             <button type="button" aria-pressed="false" class="tool c-must" data-id="threevrm">@pixiv/three-vrm</button>
@@ -268,7 +268,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 
   <section class="card" aria-labelledby="s-trade">
     <h2 id="s-trade">トレードオフ: ウィンドウを作る仕組み（Electron と Tauri）</h2>
-    <p>まだ決めていない「ウィンドウを作る仕組み」の比べです。構成案は Electron 版と Tauri 版の 2 つを並べています（<a href="architecture_options.md">architecture_options.md</a>）。Godot・tkinter・PySide6 も地図の層5では未決の候補ですが、この表では扱いません。どちらの案も、画面は Web の技術なので、three.js と three-vrm で VRM を表示します（同 2）。このページはどちらにするかを勧めません。決めるのはこのプロジェクトの作者です。</p>
+    <p>「ウィンドウを作る仕組み」は、このプロジェクトの作者が Electron に決めました（2026-12-12。経緯は <a href="qa_log.md">qa_log.md</a>）。以下は、決める前に比べた材料です。構成案は Electron 版と Tauri 版の 2 つを並べています（<a href="architecture_options.md">architecture_options.md</a>）。Godot・tkinter・PySide6 も採らなかった候補ですが、この表では扱いません。どちらの案も、画面は Web の技術なので、three.js と three-vrm で VRM を表示します（同 2）。</p>
     <div class="pair">
       <div class="pcard">
         <h3>Electron 版</h3>
@@ -326,12 +326,11 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 
   <section class="card" aria-labelledby="s-q">
     <h2 id="s-q">まだ決めていないことの問い</h2>
-    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。</p>
+    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）と状態の受け渡し（試作ではファイル）は決まったので、次の 4 つを決めます。</p>
     <div class="qs">
-      <div class="q"><h3>ウィンドウを作る仕組みをどれにするか（構成案は Electron 版と Tauri 版）</h3><p>分岐点 2（表示の仕組み）。「トレードオフ」の節が材料です。フックの言語・状態のファイルを置くフォルダ・読み方・仮の絵の 4 つは、基盤のあとに決めます。</p></div>
       <div class="q"><h3>フックのスクリプトを何で書くか</h3><p>PowerShell・bash・Node.js など。公開した手順を写す人の OS も考える。</p></div>
       <div class="q"><h3>状態のファイルを置くフォルダはどこか</h3></div>
-      <div class="q"><h3>状態のファイルを、監視の通知で読むか、一定の間隔で読むか</h3></div>
+      <div class="q"><h3>状態のファイルを、監視の通知で読むか、一定の間隔で読むか</h3><p>更新の速さと読みに行く手間を、試作で確かめて決める。</p></div>
       <div class="q"><h3>段階 1 の仮の絵をどうするか</h3><p>分岐点 3 の「仮の絵で先に動作を作る案」。</p></div>
     </div>
   </section>
@@ -364,7 +363,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 (function(){
   function T(layer,cls,kubun,what,role,note,url,urlNote){return {layer:layer,cls:cls,kubun:kubun,what:what,role:role,note:note,url:url||null,urlNote:urlNote||''};}
   var L1='1. 状態を出すもの',L2='2. 状態を知らせる仕組み',L3='3. フックのスクリプトの言語',L4='4. 状態の受け渡し',L5='5. ウィンドウを作る仕組み（基盤）',L6='6. 基盤を動かす・作るのに要るもの',L7='7. 画面の描画（段階3の 3D）',L8='8. 絵を作る（段階1の 2D）',L9='9. 2D の動き（段階2）',L10='10. 3D のモデルを作る（段階3）',L11='11. 声（段階4）',L12='12. 作ったものの管理と公開';
-  var KM='必ず使う（競合なし）',KC='競合する候補（未決）',KL='後の段階で決める';
+  var KM='必ず使う（競合なし）',KC='競合する候補（未決）',KL='後の段階で決める',KX='採らなかった',KX6='採らなかった（採らなかった基盤のときに要るもの）';
   var D={
   claude:['Claude Code',T(L1,'must',KM,
     'AI がコードを読み、ファイルを編集し、コマンドを実行して開発を手伝う道具。公式は「agentic coding tool」（自分で段取りを進めるコーディングの道具）と説明している。ターミナル・エディタの拡張・デスクトップアプリ・ブラウザで使える。出典 [G2]',
@@ -395,80 +394,80 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     '2つある。(1) フックのスクリプトの言語の候補。(2) tkinter・PySide6 でアプリを作るときの実行環境（層6）。',
     '(1) では PowerShell・bash・Node.js と競合（未決）。(2) では、tkinter は Python 標準、PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。',
     'https://www.python.org/about/')],
-  file:['セッションごとのファイル',T(L4,'dec','決定済み（とりあえずの決定）',
+  file:['セッションごとのファイル',T(L4,'dec','決定済み（試作ではファイル）',
     'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 回の起動）ごとに別のファイルにする。',
-    '決定済み（「参考文献を確認していないためとりあえずの決定」。docs/qa_log.md）。書く中身は session_id・状態・時刻だけ。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。',
+    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻だけ。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。',
     '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読む（未決。調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
   http:['手元の HTTP',T(L4,'drop','採らなかった',
     'フックのスクリプトが、同じパソコン内の HTTP の宛先（127.0.0.1）へ状態を送り、アプリが受け取る方法。',
-    '採らなかった。',
+    '採らなかった（試作では。比べ直した観点は docs/qa_log.md）。',
     '先行例は調査④の [72][74]。ファイルの受け渡しなら、ネットワークの待ち受けは要らない（調査③の 3-3）。',null)],
-  electron:['Electron',T(L5,'comp',KC,
+  electron:['Electron',T(L5,'dec','決定済み',
     'JavaScript・HTML・CSS でデスクトップのアプリを作る枠組み。ブラウザの中核（Chromium）と Node.js を同梱し、Windows・macOS・Linux で動くアプリにする。出典 [G7]',
-    'ウィンドウを作る基盤の候補。透過・最前面・クリックの透過などの設定がある（調査③の 3-2）。Web の描画なので three.js と three-vrm を使える見込み（docs/architecture_options.md の 3）。',
-    'Tauri・Godot・tkinter・PySide6 と競合（未決）。Chromium を同梱するので配る物が大きい見込み（docs/architecture_options.md の 3）。常駐の負荷の公式の数値は無い（調査③の 3-3）。透過のウィンドウはリサイズ不可・DevTools を開くと透過しない（調査③の 3-2 [35]）。',
+    'ウィンドウを作る基盤（決定済み）。透過・最前面・クリックの透過などの設定がある（調査③の 3-2）。Web の描画なので three.js と three-vrm を使える見込み（docs/architecture_options.md の 3）。',
+    'Tauri・Godot・tkinter・PySide6 と比べて選んだ。Chromium を同梱するので配る物が大きい見込み（docs/architecture_options.md の 3）。常駐の負荷の公式の数値は無い（調査③の 3-3）。透過のウィンドウはリサイズ不可・DevTools を開くと透過しない（調査③の 3-2 [35]）。',
     'https://www.electronjs.org/')],
-  tauri:['Tauri',T(L5,'comp',KC,
+  tauri:['Tauri',T(L5,'drop',KX,
     '小さく速いデスクトップ・モバイルのアプリを作る枠組み。画面は HTML・JavaScript・CSS で作り、裏側は Rust などで書く。OS 標準の webview（Web の表示部品）を使うので、アプリが小さくなると公式は述べる。出典 [G8]',
-    'ウィンドウを作る基盤の候補。Web の描画なので three.js と three-vrm を使える見込みがあり、先行例が 1 件ある（調査④の [74]）。',
-    'Electron・Godot・tkinter・PySide6 と競合（未決）。クリックの透過は真偽値の切り替えだけで、透明な部分だけを通す機能は実装しないと Tauri のメンバーが答えている（調査の 5-5 [84]）。Windows で影・白い枠・作成時の白いちらつきの注意がある（調査③の 3-2 [43]）。WebGL の公式の明記は確かめられていない（調査の 5-5）。',
+    'ウィンドウを作る基盤の候補だった（採らなかった）。Web の描画なので three.js と three-vrm を使える見込みがあり、先行例が 1 件ある（調査④の [74]）。',
+    '採らなかった（基盤は Electron に決めた）。クリックの透過は真偽値の切り替えだけで、透明な部分だけを通す機能は実装しないと Tauri のメンバーが答えている（調査の 5-5 [84]）。Windows で影・白い枠・作成時の白いちらつきの注意がある（調査③の 3-2 [43]）。WebGL の公式の明記は確かめられていない（調査の 5-5）。',
     'https://v2.tauri.app/start/')],
-  godot:['Godot',T(L5,'comp',KC,
+  godot:['Godot',T(L5,'drop',KX,
     '2D・3D のゲームを作る、無料のオープンソースのエンジン。デスクトップ・モバイル・Web に書き出せ、スクリプトは GDScript・C#・C++ などで書く。出典 [G9]',
-    'ウィンドウを作る基盤の候補。透過・最前面・部分的なクリックの透過を、エンジンの設定で持つ（調査③の 3-2）。',
-    'Electron・Tauri・tkinter・PySide6 と競合（未決）。VRM を公式の機能として読み込める記述は確かめられていない（調査③の 3-2 [55][56]）。Windows では、部分的なクリックの透過の領域の外が描かれない（調査③の 3-2 [52]）。',
+    'ウィンドウを作る基盤の候補だった（採らなかった）。透過・最前面・部分的なクリックの透過を、エンジンの設定で持つ（調査③の 3-2）。',
+    '採らなかった（基盤は Electron に決めた）。VRM を公式の機能として読み込める記述は確かめられていない（調査③の 3-2 [55][56]）。Windows では、部分的なクリックの透過の領域の外が描かれない（調査③の 3-2 [52]）。',
     'https://godotengine.org/')],
-  tkinter:['tkinter',T(L5,'comp',KC,
+  tkinter:['tkinter',T(L5,'drop',KX,
     'Python に標準で付く、ウィンドウやボタンを作る部品（GUI の道具）。Tcl/Tk という GUI の道具を Python から使えるようにしたもの。出典 [G10]',
-    'ウィンドウを作る基盤の候補。Windows では透明にする色を 1 色指定して透過する（調査③の 3-2 [58]）。実例は調査④の [71]。',
-    'Electron・Tauri・Godot・PySide6 と競合（未決）。クリックの透過と 3D の手段は、公式の文書で確かめられていない（調査③の 3-4）。',
+    'ウィンドウを作る基盤の候補だった（採らなかった）。Windows では透明にする色を 1 色指定して透過する（調査③の 3-2 [58]）。実例は調査④の [71]。',
+    '採らなかった（基盤は Electron に決めた）。クリックの透過と 3D の手段は、公式の文書で確かめられていない（調査③の 3-4）。',
     'https://docs.python.org/3/library/tkinter.html')],
-  pyside6:['PySide6',T(L5,'comp',KC,
+  pyside6:['PySide6',T(L5,'drop',KX,
     'Qt（GUI の大きな枠組み）を Python から使えるようにしたもの。正式名は Qt for Python。公式のページから読み取れたのは、QtCore・QtGui・QtNetwork などの部品の一覧が載っていることまでで、プロジェクトの説明の文は読み取れなかった。出典 [G11]',
-    'ウィンドウを作る基盤の候補。透過・最前面・全体のクリックの透過の設定がある（調査③の 3-2 [63]）。',
-    'Electron・Tauri・Godot・tkinter と競合（未決）。Qt のモジュールのライセンスは LGPL v3・GPL v3・商用で、Qt Quick 3D は GPL v3 または商用（調査③の 3-3 [65][67]）。PySide6 自身のライセンスは確かめられていない（調査③の 3-4）。',
+    'ウィンドウを作る基盤の候補だった（採らなかった）。透過・最前面・全体のクリックの透過の設定がある（調査③の 3-2 [63]）。',
+    '採らなかった（基盤は Electron に決めた）。Qt のモジュールのライセンスは LGPL v3・GPL v3・商用で、Qt Quick 3D は GPL v3 または商用（調査③の 3-3 [65][67]）。PySide6 自身のライセンスは確かめられていない（調査③の 3-4）。',
     'https://doc.qt.io/qtforpython-6/')],
-  node6:['Node.js（Electron のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  node6:['Node.js（Electron のとき）',T(L6,'must','必ず使う（競合なし）（基盤を Electron に決めたので要る）',
     '層3の Node.js を参照。出典 [G5]',
-    'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。',
+    'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。版は 24 に決めた（docs/qa_log.md）。',
     '層3では、フックのスクリプトの言語としても候補に挙がっている。',
     'https://nodejs.org/en/about')],
-  rust:['Rust（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  rust:['Rust（Tauri のとき）',T(L6,'drop',KX6,
     '信頼性と効率を両立するプログラミング言語。実行時の管理の仕組み（ガベージコレクタ）が無く速く、メモリや並行処理の誤りをコンパイルの時点で防ぐ設計。パッケージ管理・ビルドの道具も付く。出典 [G13]',
     'Tauri の裏側を書く言語。Windows では MSVC のツールチェインの Rust が要る（調査③の 3-2 の Tauri の (g) [45]）。',
-    'Tauri を選ぶと決まる。JavaScript と Rust の 2 つの言語を扱うことになる（docs/architecture_options.md の 4）。',
+    'Tauri を選ぶと決まる。JavaScript と Rust の 2 つの言語を扱うことになる（docs/architecture_options.md の 4）。Tauri を採らなかったので使わない。',
     'https://www.rust-lang.org/')],
-  cpp:['Microsoft C++ Build Tools（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  cpp:['Microsoft C++ Build Tools（Tauri のとき）',T(L6,'drop',KX6,
     'C++ のプログラムをビルドする（機械が実行できる形に変換する）ための Microsoft の道具。公式サイトは取得できず、この説明は手元の資料だけに基づく（出典 [G14]）。',
     'Windows で Tauri を使うとき、開発に要る（調査③の 3-2 の Tauri の (g) [45]）。',
-    'Tauri を選ぶと決まる。',
+    'Tauri を選ぶと決まる。Tauri を採らなかったので使わない。',
     'https://visualstudio.microsoft.com/visual-cpp-build-tools/','開けなかった')],
-  wv2:['WebView2（Tauri のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  wv2:['WebView2（Tauri のとき）',T(L6,'drop',KX6,
     'Web の技術（HTML・CSS・JavaScript）をアプリの中に埋め込む Microsoft の部品。描画エンジンに Microsoft Edge（Chromium）を使う。出典 [G12]',
     'Windows で Tauri が画面を表示するのに使う（調査の 5-1 [75]）。Windows 10 1803 以降と新しい版は同梱済み（調査③の 3-2 の Tauri の (g) [45]）。',
-    'Tauri を選ぶと決まる。WebGL・GPU の記述は、公式のこのページにも無い（調査の 5-5 [87]）。',
+    'Tauri を選ぶと決まる。Tauri を採らなかったので使わない。WebGL・GPU の記述は、公式のこのページにも無い（調査の 5-5 [87]）。',
     'https://learn.microsoft.com/en-us/microsoft-edge/webview2/')],
-  py6:['Python（tkinter・PySide6 のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  py6:['Python（tkinter・PySide6 のとき）',T(L6,'drop',KX6,
     '層3の Python を参照。出典 [G6]',
     'tkinter は Python に標準で付く（調査③の 3-3）。PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。',
-    '層3では、フックのスクリプトの言語としても候補に挙がっている。',
+    '層3では、フックのスクリプトの言語としても候補に挙がっている。基盤の tkinter・PySide6 は採らなかったので、層6としては使わない。',
     'https://www.python.org/about/')],
-  godoted:['Godot のエディタ（Godot のとき）',T(L6,'must','必ず使う（競合なし）（基盤を選ぶと決まる）',
+  godoted:['Godot のエディタ（Godot のとき）',T(L6,'drop',KX6,
     '層5の Godot を参照。ゲームの部品の配置・設定・書き出しを行う、Godot の作業用の画面。出典 [G9]',
     'Godot を基盤にするとき、アプリを作り、書き出す道具。書き出したアプリにはエンジンのコピーが入り、MIT の表示を残す（調査②の Godot の節 [7]）。',
-    'Godot を選ぶと決まる。',
+    'Godot を選ぶと決まる。Godot を採らなかったので使わない。',
     'https://godotengine.org/')],
-  threejs:['three.js',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+  threejs:['three.js',T(L7,'must','必ず使う（競合なし）（段階3で VRM を表示する場合）',
     'ブラウザなどの Web の画面で 3D の絵を描く JavaScript のライブラリ（部品集）。公式サイトの内容は、ドキュメント・例・エディタ・事例へのリンクが中心で、定義の文は明記されていない。出典 [G15]',
-    '段階3で 3D の VRM モデルを表示する土台。Electron・Tauri の画面（Web の技術）で使う（docs/architecture_options.md の 2）。',
+    '段階3で 3D の VRM モデルを表示する土台。Electron の画面（Web の技術）で使う（docs/architecture_options.md の 2）。',
     'MIT ライセンス（調査②の 2-1 [17]）。公式が多くの人に勧める導入は npm（Node.js が要る）。手元にファイルを置いて npm 無しで読む形は、公式の導入のページに書かれていない（調査の 5-3・5-5 [83]）。CDN から読む形は、起動のたびに外部と通信する（調査の 5-3）。',
     'https://threejs.org/')],
-  threevrm:['@pixiv/three-vrm',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+  threevrm:['@pixiv/three-vrm',T(L7,'must','必ず使う（競合なし）（段階3で VRM を表示する場合）',
     'three.js で VRM のモデルを読み込んで使うためのライブラリ。公式は「Use VRM on Three.js」と書く。出典 [G16]',
     '段階3で VRM のアバターを three.js の画面に出す。調査④の [74] が Tauri で使っている先行例。',
     'MIT ライセンス（調査②の 2-1 [18][19]）。表示するモデルの条件は、モデル側のメタ情報・配布元の規約で決まる（調査②の 2-2 の「three.js と @pixiv/three-vrm」の節 [18]）。',
     'https://github.com/pixiv/three-vrm')],
-  vrm:['VRM（形式）',T(L7,'must','必ず使う（競合なし）（Web の技術〈Electron・Tauri〉を選び VRM を表示する場合）',
+  vrm:['VRM（形式）',T(L7,'must','必ず使う（競合なし）（段階3で VRM を表示する場合）',
     'VR 向けの人型の 3D アバターのファイル形式。仕様は VRM コンソーシアムが管理している。出典 [G17]',
     '段階3の 3D モデルの形式。three-vrm が読み込む。',
     'Godot は VRM を公式の機能として読み込める記述が確かめられていない（調査③の 3-2 [55][56]）。VRM モデルのライセンスの仕組みは、仕様側を確かめていない（調査②の 2-4）。',

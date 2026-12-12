@@ -24,17 +24,17 @@
 <rect x="657.0" y="206" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
 <rect x="409.0" y="286" width="200" height="44" rx="5" fill="#e5f5eb" stroke="#1e8a4c" stroke-width="1.6"/>
 <rect x="629.0" y="286" width="200" height="44" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
-<rect x="160" y="378" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
-<rect x="302" y="378" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
-<rect x="444" y="378" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
-<rect x="586" y="378" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
-<rect x="728" y="378" width="130" height="40" rx="5" fill="#fff3dc" stroke="#c07400" stroke-width="1.6"/>
+<rect x="160" y="378" width="130" height="40" rx="5" fill="#e5f5eb" stroke="#1e8a4c" stroke-width="1.6"/>
+<rect x="302" y="378" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="444" y="378" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="586" y="378" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="728" y="378" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
 <rect x="160" y="466" width="130" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
-<rect x="302" y="466" width="130" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
-<rect x="302" y="514" width="130" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
-<rect x="302" y="562" width="130" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
-<rect x="444" y="466" width="130" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
-<rect x="586" y="466" width="272" height="40" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
+<rect x="302" y="466" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="302" y="514" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="302" y="562" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="444" y="466" width="130" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
+<rect x="586" y="466" width="272" height="40" rx="5" fill="#f4f4f4" stroke="#9a9a9a" stroke-width="1.6" stroke-dasharray="3 3"/>
 <rect x="160" y="632" width="272" height="30" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
 <rect x="160" y="668" width="272" height="30" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
 <rect x="160" y="704" width="272" height="30" rx="5" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
@@ -68,22 +68,22 @@
 <text x="580.0" y="230.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">Node.js</text>
 <text x="722.0" y="230.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">Python</text>
 <text x="509.0" y="305.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b3a20">セッションごとのファイル</text>
-<text x="509.0" y="320.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#333333">（とりあえずの決定）</text>
+<text x="509.0" y="320.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#333333">（試作で使う）</text>
 <text x="729.0" y="312.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">手元の HTTP</text>
-<text x="225.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">Electron</text>
-<text x="367.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">Tauri</text>
-<text x="509.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">Godot</text>
-<text x="651.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">tkinter</text>
-<text x="793.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#4a2d00">PySide6</text>
+<text x="225.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b3a20">Electron</text>
+<text x="367.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Tauri</text>
+<text x="509.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Godot</text>
+<text x="651.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">tkinter</text>
+<text x="793.0" y="402.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">PySide6</text>
 <text x="225.0" y="483.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">Node.js</text>
 <text x="225.0" y="498.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#333333">（層3と同じ）</text>
-<text x="367.0" y="490.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">Rust</text>
-<text x="367.0" y="531.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">Microsoft C++</text>
-<text x="367.0" y="546.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#333333">Build Tools</text>
-<text x="367.0" y="586.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">WebView2</text>
-<text x="509.0" y="490.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">Godot のエディタ</text>
-<text x="722.0" y="483.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">Python</text>
-<text x="722.0" y="498.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#333333">（層3と同じ）</text>
+<text x="367.0" y="490.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Rust</text>
+<text x="367.0" y="531.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Microsoft C++</text>
+<text x="367.0" y="546.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#5E5E5E">Build Tools</text>
+<text x="367.0" y="586.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">WebView2</text>
+<text x="509.0" y="490.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Godot のエディタ</text>
+<text x="722.0" y="483.0" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#5E5E5E">Python</text>
+<text x="722.0" y="498.5" font-size="10.5" font-weight="normal" text-anchor="middle" fill="#5E5E5E">（層3と同じ）</text>
 <text x="296.0" y="651.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">three.js</text>
 <text x="296.0" y="687.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">@pixiv/three-vrm</text>
 <text x="296.0" y="723.75" font-size="12.5" font-weight="bold" text-anchor="middle" fill="#0b2a4a">形式 VRM</text>
@@ -116,8 +116,8 @@
 <text x="12" y="514" font-size="10.5" font-weight="normal" text-anchor="start" fill="#555555">（基盤を選ぶと決まる）</text>
 <text x="12" y="646" font-size="12.5" font-weight="bold" text-anchor="start" fill="#333333">7. 画面の描画</text>
 <text x="12" y="663" font-size="12.5" font-weight="bold" text-anchor="start" fill="#333333">（段階3の 3D）</text>
-<text x="444" y="654" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333333">層7の3つは、Web の技術（Electron・Tauri）を選び、</text>
-<text x="444" y="672" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333333">VRM を表示する場合に必ず使う</text>
+<text x="444" y="654" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333333">層7の3つは、段階3で VRM を表示する場合に必ず使う</text>
+<text x="444" y="672" font-size="11.5" font-weight="normal" text-anchor="start" fill="#333333">（基盤の Electron は Web の技術）</text>
 <text x="12" y="778" font-size="12.5" font-weight="bold" text-anchor="start" fill="#333333">12. 作ったものの</text>
 <text x="12" y="795" font-size="12.5" font-weight="bold" text-anchor="start" fill="#333333">管理と公開</text>
 <text x="1012" y="588" font-size="12" font-weight="normal" text-anchor="start" fill="#222222">必ず使う（競合なし）</text>
