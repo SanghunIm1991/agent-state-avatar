@@ -10,6 +10,8 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 
 ## 登録の仕方
 
+登録から動作の確認までの手順（バックアップ・JSON の確かめ・`/hooks` での確かめを含む）は、[docs/setup/run_prototype.md](../docs/setup/run_prototype.md) の 4〜6 節にあります。ここでは要点だけを示します。
+
 1. `settings.local.example.json` の `hooks` の部分を、自分の `.claude/settings.local.json` に写す。clone しただけで動かないよう、共有の `.claude/settings.json` には入れない
 2. 登録するもの
 
@@ -24,7 +26,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 | StopFailure | failed | 失敗 |
 | SessionEnd | end | ファイルを消す |
 
-3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために付ける
+3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために、SessionEnd 以外に付ける。SessionEnd は、終了の間際に処理を打ち切られないよう、付けない（終了のあとは、待たせて遅れる動作が無いため）
 
 ## 未確認のこと
 

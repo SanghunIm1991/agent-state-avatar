@@ -97,8 +97,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash \"$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh\" end",
-            "async": true
+            "command": "bash \"$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh\" end"
           }
         ]
       }

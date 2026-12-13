@@ -6,6 +6,8 @@ const FACES = {
 };
 
 const face = document.getElementById('face');
+// 当たり判定は、顔の円に絞った透明な要素（#hit）が受け持つ。絵（#face）はイベントを受けない
+const hit = document.getElementById('hit');
 
 window.avatar.onState((snap) => {
   const state = snap && Object.prototype.hasOwnProperty.call(FACES, snap.state) ? snap.state : 'idle';
@@ -15,29 +17,29 @@ window.avatar.onState((snap) => {
 
 // 既定はクリックを通す。顔の上にいる間だけ受け取る
 window.avatar.setIgnoreMouse(true);
-face.addEventListener('mouseenter', () => window.avatar.setIgnoreMouse(false));
-face.addEventListener('mouseleave', () => window.avatar.setIgnoreMouse(true));
+hit.addEventListener('mouseenter', () => window.avatar.setIgnoreMouse(false));
+hit.addEventListener('mouseleave', () => window.avatar.setIgnoreMouse(true));
 
 let dragging = false;
-face.addEventListener('pointerdown', (e) => {
+hit.addEventListener('pointerdown', (e) => {
   if (e.button !== 0) return;
   dragging = true;
-  face.setPointerCapture(e.pointerId);
+  hit.setPointerCapture(e.pointerId);
   window.avatar.dragStart(e.screenX, e.screenY);
 });
-face.addEventListener('pointermove', (e) => {
+hit.addEventListener('pointermove', (e) => {
   if (dragging) window.avatar.dragMove(e.screenX, e.screenY);
 });
 function endDrag(e) {
   if (!dragging) return;
   dragging = false;
-  if (face.hasPointerCapture(e.pointerId)) face.releasePointerCapture(e.pointerId);
+  if (hit.hasPointerCapture(e.pointerId)) hit.releasePointerCapture(e.pointerId);
   window.avatar.dragEnd();
 }
-face.addEventListener('pointerup', endDrag);
-face.addEventListener('pointercancel', endDrag);
+hit.addEventListener('pointerup', endDrag);
+hit.addEventListener('pointercancel', endDrag);
 
-face.addEventListener('contextmenu', (e) => {
+hit.addEventListener('contextmenu', (e) => {
   e.preventDefault();
   window.avatar.showMenu();
 });

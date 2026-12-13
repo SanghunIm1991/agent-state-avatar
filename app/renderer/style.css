@@ -10,8 +10,18 @@ html, body {
   display: block;
   width: 160px;
   height: 160px;
+  pointer-events: none;
+}
+#hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 160px;
+  height: 160px;
+  /* 当たり判定だけを顔の円（半径 70 + 線 2）に絞る。絵は切り取らない */
+  clip-path: circle(72px at 50% 50%);
   cursor: grab;
 }
-#face:active {
+#hit:active {
   cursor: grabbing;
 }
