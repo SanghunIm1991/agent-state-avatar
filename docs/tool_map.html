@@ -173,7 +173,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <button type="button" class="lg" data-f="later" aria-pressed="false"><span class="sw c-later"></span>後の段階で決める</button>
         <span class="arrow-key">矢印: 状態・データが流れる向き</span>
       </div>
-      <p class="sub">決まったこと（2026-12-12）: 層5の基盤は Electron、層4の受け渡しは試作ではファイル（<a href="qa_log.md">qa_log.md</a>）。層6は、基盤を Electron に決めたので Node.js（版は 24）が『必ず使う』になり、ほかの基盤のためのものは『採らなかった』です。層7は、段階3で VRM を表示する場合の『必ず使う』です。</p>
+      <p class="sub">決まったこと（2026-12-12）: 層5の基盤は Electron、層4の受け渡しは試作ではファイル（<a href="qa_log.md">qa_log.md</a>）。層6は、基盤を Electron に決めたので Node.js（版は 26。2026-12-13 に 24 から変えた）が『必ず使う』になり、ほかの基盤のためのものは『採らなかった』です。層7は、段階3で VRM を表示する場合の『必ず使う』です。</p>
       <p class="sub">決まったこと（2026-12-13）: 試作の段階 1 の作りを決めました（<a href="architecture_options.md">architecture_options.md</a> の 6）。層3のフックのスクリプトは bash、層4の状態のファイルは一時フォルダの下の専用のフォルダに置き、一定の間隔で読む、層8の段階 1 の仮の絵は Claude が書く SVG です。</p>
 
       <div class="map" id="map">
@@ -430,7 +430,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     'https://doc.qt.io/qtforpython-6/')],
   node6:['Node.js（Electron のとき）',T(L6,'must','必ず使う（競合なし）（基盤を Electron に決めたので要る）',
     '層3の Node.js を参照。出典 [G5]',
-    'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。版は 24 に決めた（docs/qa_log.md）。',
+    'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。版は 26 に決めた（2026-12-13 に 24 から変えた。docs/qa_log.md）。',
     '層3では、フックのスクリプトの言語の候補にも挙がったが、bash に決めたので採らなかった。',
     'https://nodejs.org/en/about')],
   rust:['Rust（Tauri のとき）',T(L6,'drop',KX6,

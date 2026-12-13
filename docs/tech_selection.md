@@ -455,6 +455,17 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - **版の確かめ方**: Electron の Prerequisites は、Node.js の LTS の最新版を勧め、`node -v`・`npm -v` で入っている版が表示されると書いている [39]。
 - **インストーラが本物かの確かめ方**: 公式の README の「Verifying binaries」は、各版のダウンロードのフォルダにある `SHASUMS256.txt.asc`（ファイルごとの SHA の値と、リリースの担当者の署名）を使い、`gpgv` で署名を確かめてから `shasum --check` で照らす手順を示す。Windows 用のコマンドは書かれていない [94]。v24.24.0 のフォルダには `SHASUMS256.txt` と、Windows の x64 用の `node-v24.24.0-x64.msi` がある [95]。PowerShell の `Get-FileHash` は、既定で SHA256 を使う [96]。
 
+### 5-8. Node.js 26 と、インストーラの追加ツール（2026-12-13 に追加）
+
+ダウンロードのページは最新の LTS を既定で示す [93]。Node.js の Windows のインストーラには、ネイティブモジュール用の追加ツールを入れる選択肢がある。開発に使う版を 26 に変えたことと、その選択肢を選んだときに入るものについて調べたこと。
+
+- **Node.js の版の状態**: 2026-12-13 の時点で、26 は Active LTS（保守の終わりは 2029-04-30）、24 は Maintenance LTS（同 2028-04-30）[98]。ダウンロードのページは、最新の LTS として v26.15.0 を示す [93]。v26.15.0 のフォルダには `SHASUMS256.txt` と、Windows の x64 用の `node-v26.15.0-x64.msi` がある [97]。
+- **Electron と Node.js の版**: この節を書いた時点の Electron（45.7.0）の `package.json` は、`engines` に `node: >= 22.12.0` と書いている（`npm install electron` で入る `app/node_modules/electron/package.json`。版を固定していないので、後に入れると Electron の版も条件も変わりうる）。Electron は PC に入れた Node.js を使わず、自分に入っている Node.js で動く [39]。Electron 45.7.0 に入っている Node.js は 24.23.0 [103]。
+- **追加ツールの選択肢が入れるもの**: 選択肢が実行するのは、Node.js のリポジトリの `install_tools.bat` と同じ名前のスクリプトと考えられる（選択肢とスクリプトの対応、インストーラに入っている版とリポジトリの main の版が同じかは、公式の文書では確かめていない）。公式のリポジトリのスクリプト `install_tools.bat` は、ネイティブモジュール（C/C++ で書かれた npm のパッケージ）をビルドするための Python と Visual Studio Build Tools を入れ、あわせて Chocolatey と Windows の更新も入ると表示する。Chocolatey を入れたあと、`choco upgrade -y python visualstudio2026-workload-vctools` を実行する。Python の版は指定していない。必要な空き容量は約 7 GiB と表示する [99]。
+- **Python が要る場面**: ネイティブモジュールをビルドする道具 node-gyp が、対応している版の Python を要る。node-gyp は Node.js 自体のビルドには使わない [100]。Node.js の実行や、ネイティブのビルドの無いパッケージの導入に Python が要るとは、この 2 つの出典には書かれていない。
+- **Visual Studio Build Tools のライセンス**: 条文（2025-10-01 更新）は、使うには Visual Studio の製品（Community・Professional・Enterprise）のどれかの有効なライセンスが要るとする。例外として、ライセンスが無くても、第三者が OSI の承認したオープンソースのライセンスで公開し、自分のアプリのビルドに合理的に要る C++ の部品（Open Source Dependencies）は、ビルドに使える [101]。Community は、大企業（PC が 250 台を超えるか、年の売上が 100 万ドルを超える組織）では、オープンソースへの貢献・学術研究・教室での学習に限られる（製品のページの説明）[102]。
+- **取り除き方**: Visual Studio の製品を1つ消すときは、Visual Studio Installer で、その製品の「その他」→「アンインストール」を選ぶ。Installer そのものも消すのは、「インストールされているアプリ」から Visual Studio と Visual Studio Installer を消したとき [104]。`choco uninstall` は、パッケージを Chocolatey から外すだけで、ソフト本体は消さない場合がある（自動のアンインストールが働くとき、またはパッケージに削除用のスクリプトがあるときだけ本体も消す）。Chocolatey そのものの削除は、フォルダの削除と、環境変数（`ChocolateyInstall`・`ChocolateyToolsLocation`・`ChocolateyLastPathUpdate`・`PATH` の項目）の整理で、公式はとても破壊的だと警告する [105]。Chocolatey の 2 つのページは、ページを読む道具の要約を通して得たもので、原文の一字一句は確かめていない。
+
 ## 出典
 
 | 番号 | ページ名 | URL | 取得日 |
@@ -555,6 +566,15 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 | [94] | GitHub「nodejs/node」README（Verifying binaries の節） | https://github.com/nodejs/node/blob/main/README.md | 2026-12-13 |
 | [95] | Node.js のダウンロードのフォルダ（v24.24.0） | https://nodejs.org/dist/v24.24.0/ | 2026-12-13 |
 | [96] | Microsoft Learn「Get-FileHash」 | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash | 2026-12-13 |
+| [97] | Node.js のダウンロードのフォルダ（v26.15.0） | https://nodejs.org/dist/v26.15.0/ | 2026-12-13 |
+| [98] | GitHub「nodejs/Release」README（リリースの予定表） | https://github.com/nodejs/Release/blob/main/README.md | 2026-12-13 |
+| [99] | GitHub「nodejs/node」`tools/msvs/install_tools/install_tools.bat` | https://github.com/nodejs/node/blob/main/tools/msvs/install_tools/install_tools.bat | 2026-12-13 |
+| [100] | GitHub「nodejs/node-gyp」README（On Windows の節） | https://github.com/nodejs/node-gyp/blob/main/README.md | 2026-12-13 |
+| [101] | Microsoft「Microsoft Diagnostic and Build Tools for Visual Studio 2026」ライセンス条文（ページから配られる DOCX） | https://visualstudio.microsoft.com/vs2026-ga-diagnostic-buildtools/ | 2026-12-13 |
+| [102] | Microsoft「Visual Studio Community」 | https://visualstudio.microsoft.com/vs/community/ | 2026-12-13 |
+| [103] | Electron Releases | https://releases.electronjs.org/ | 2026-12-13 |
+| [104] | Microsoft Learn「Uninstall or remove Visual Studio」 | https://learn.microsoft.com/en-us/visualstudio/install/uninstall-visual-studio | 2026-12-13 |
+| [105] | Chocolatey Docs「Uninstalling Chocolatey」と「Uninstall Command」 | https://docs.chocolatey.org/en-us/choco/uninstallation ・ https://docs.chocolatey.org/en-us/choco/commands/uninstall | 2026-12-13 |
 
 [1] の本文中の節の見出しは、本文の各主張の末尾に括弧で示した。取得は、ページを読む道具（WebFetch）が小さなモデルで要約して返す形で、ページ全体（約 30 万字）を範囲を分けて複数回読んだ。要約を通しているため、細かい条件の書きぶりは原文との差がありうる。
 

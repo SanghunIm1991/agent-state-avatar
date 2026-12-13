@@ -8,7 +8,7 @@
 
 この章を終えると、次の状態になります。
 
-1. Node.js 24（LTS）が入り、PowerShell で `node -v` と `npm -v` が動く
+1. Node.js 26（LTS）が入り、PowerShell で `node -v` と `npm -v` が動く
 2. リポジトリの `app/` フォルダに、Electron を依存として持つプロジェクトができている
 3. `npm run start` で Electron が動き、端末に文が表示される
 
@@ -30,12 +30,19 @@ git --version
 
 読み方: エラーではなくバージョンの行が出れば、Git が使えます。コマンドが見つからないと言われたら、Git for Windows を入れてから先へ進みます。
 
-## 2. Node.js 24 の導入
+## 2. Node.js 26 の導入
 
-1. https://nodejs.org/en/download を開き、バージョンは v24 の LTS を選びます。2026-12-13 時点で、24 系の最新は v24.24.0 です [3]。
-2. Windows 用のインストーラ（`.msi`）を選びます。同じページが、PC 全体に入れるときは `.msi` を使うよう書いています [3]。x64 の PC 用のファイル名は `node-v24.24.0-x64.msi` です [5]。
+この章では、Node.js 26（LTS）を使います。Electron の公式は、最新の LTS を勧めています [2]。2026-12-13 時点で、最新の LTS は v26.15.0 です [3]。
+
+> **注意: 版の選択を確かめてから `.msi` を選んでください。** ダウンロードのページは、最初は最新の LTS を表示します [3]。ページを開いた時期によっては、最新の LTS が 26 より新しい版になっているかもしれません。この章は 26 を前提に書いているので（新しい版では、手順の画面や表示が変わることがあります）、表示された版が `v26.` で始まることを確かめてから、インストーラを選びます。
+
+1. https://nodejs.org/en/download を開き、版の一覧で **v26 の LTS** が選ばれていることを確かめます [3]。
+2. Windows 用のインストーラ（`.msi`）を選びます。同じページが、PC 全体に入れるときは `.msi` を使うよう書いています [3]。x64 の PC 用のファイル名は `node-v26.15.0-x64.msi` です [5]。
 3. インストーラを実行する前に、ダウンロードしたファイルが公式のものと同じかを確かめます（下の「インストーラの確かめ方」）。
-4. インストーラの画面は、既定のまま進めます。ネイティブモジュール用の追加ツールを入れるかを尋ねる選択肢が出たら、チェックを外したままにします。段階 1 では、ネイティブモジュールをビルドしないためです。なお、この選択肢の内容そのものは、公式の文書では確かめていません。
+4. インストーラの画面は、既定のまま進めます。
+
+   > **注意: ネイティブモジュール用の追加ツールの選択肢には、チェックを入れないでください。** インストーラには、必要なツールを自動で入れるかを尋ねる選択肢があります。チェックを入れると、Chocolatey（Windows 用のパッケージ管理の道具）、Python、Visual Studio Build Tools と Windows の更新が入ります。必要な空き容量は約 7 GiB です。これは、Node.js のリポジトリにある同じ名前のスクリプトの表示によります [7]（選択肢がこのスクリプトを実行することと、インストーラに入っている版が同じであることは、公式の文書では確かめていません）。これらは、C/C++ で書かれた npm のパッケージ（ネイティブモジュール）をビルドするための道具です [7][8]。この教科書の必須の章では、ネイティブモジュールをビルドしないので要りません。さらに、Visual Studio Build Tools を使うには、原則として Visual Studio のライセンスが要ります。無料の Community は、大きな組織では使える場面が限られます [9]。
+
 5. 導入が終わったら、**新しい** PowerShell のウィンドウを開き、次を実行します。
 
 ```powershell
@@ -48,24 +55,24 @@ npm -v
 
 **期待する結果**
 
-どちらも、入っているバージョンが表示されます [2]。`node -v` の表示は `v24.` で始まります。
+どちらも、入っているバージョンが表示されます [2]。`node -v` の表示は `v26.` で始まります。
 
 ```text
-v24.（以下、版の番号）
+v26.（以下、版の番号）
 （npm のバージョン）
 ```
 
-読み方: `node -v` が `v24.` で始まれば、版が合っています。
+読み方: `node -v` が `v26.` で始まれば、版が合っています。`v24.` など別の版が出たときは、ダウンロードのページで選んだ版が違っていました。この章を書いた時点の Electron（45.7.0）の `package.json` が求める Node.js は 22.12.0 以上なので、その版でも進められる見込みですが、この章が前提にしているのは 26 です。Electron が求める版は、4 節で入れたあとに `app/node_modules/electron/package.json` の `engines` の欄で確かめられます。
 
 ### インストーラの確かめ方
 
 インターネットから入れる実行ファイルは、途中で壊れたり差し替えられたりしていないかを、実行の前に確かめます。Node.js は、版ごとのダウンロードのフォルダに、ファイルごとの SHA-256 の値の一覧 `SHASUMS256.txt` を置いています [5]。
 
-1. https://nodejs.org/dist/v24.24.0/SHASUMS256.txt をブラウザで開き、`node-v24.24.0-x64.msi` の行の値（行の先頭の 64 文字）を控えます。
+1. https://nodejs.org/dist/v26.15.0/SHASUMS256.txt をブラウザで開き、`node-v26.15.0-x64.msi` の行の値（行の先頭の 64 文字）を控えます。
 2. PowerShell で、ダウンロードしたファイルの SHA-256 の値を計算します。`Get-FileHash` は、既定で SHA256 を使います [6]。
 
 ```powershell
-Get-FileHash <ダウンロードしたフォルダ>\node-v24.24.0-x64.msi
+Get-FileHash <ダウンロードしたフォルダ>\node-v26.15.0-x64.msi
 ```
 
 **期待する結果**
@@ -171,6 +178,52 @@ Hello from Electron 👋
 
 - `node` や `npm` が見つからないと言われる: 導入の前から開いていた PowerShell を閉じ、新しい PowerShell を開いて、もう一度 `node -v` を実行します。
 - `npm install electron --save-dev` が失敗する: 4 節の最後の案内（Advanced Installation）を見ます。
+- 追加ツールの選択肢にチェックを入れてしまった: 下の「追加ツールを取り除く」を見ます。
+
+### 追加ツールを取り除く
+
+2 節の手順 4 の追加ツールの選択肢にチェックを入れると、Chocolatey・Python・Visual Studio Build Tools と Windows の更新が入ります [7]。この教科書の必須の章では使わないので、取り除いて構いません。残しても必須の章の手順は進められます。ただし、Python は PATH に加わるので、素の `python` で呼ばれる Python や、`py`（Python のランチャー）が版の指定なしで選ぶ Python が変わることがあります（実機で見た例で、この章の出典には書かれていません）。
+
+取り除く前に、本当にこのとき入ったものかを確かめます。前から使っていた Python や Chocolatey まで消さないためです。Chocolatey が入っていれば、次のコマンドで、Chocolatey が入れたものの一覧が表示されます。
+
+```powershell
+choco list
+```
+
+**期待する結果**
+
+`python`・`visualstudio2026-workload-vctools` の行が表示されます（追加ツールのスクリプトが入れるもの [7] からの想定で、表示の形は出典に書かれていません）。依存として、別の名前のパッケージの行も表示されることがあります。
+
+読み方: この一覧にある Python と Build Tools が、追加ツールで入ったものです。前から Chocolatey を使っていた場合は、ほかの行も表示されます。そのときは、下の 3 の Chocolatey そのものの削除は行わないでください。
+
+順番は、1・2 でソフトを先に消し、3 で Chocolatey を消します。`choco uninstall` は、Chocolatey の記録を消すだけで、ソフト本体を消さない場合があるためです [11]。
+
+1. **Visual Studio Build Tools**: スタートメニューから Visual Studio Installer を開きます。一覧の「Visual Studio Build Tools 2026」の「その他」を押し、「アンインストール」を選びます [10]。ほかの Visual Studio（Community など）も入っている場合は、Visual Studio Installer そのものは消さないでください。ほかの Visual Studio の更新や変更に使うためです。
+2. **Python**: 「設定」→「アプリ」→「インストールされているアプリ」で、追加ツールで入った版の Python（`choco list` に出た版）をアンインストールします（Windows の操作。この章の出典には書かれていません）。
+3. **Chocolatey**: Chocolatey の公式のページ「Uninstalling Chocolatey」の手順に従います [11]。そのページは、おおむね次の 3 つを示しています。
+   - Chocolatey のフォルダを削除する。場所は、環境変数 `ChocolateyInstall` の値です
+   - 環境変数 `ChocolateyInstall`・`ChocolateyToolsLocation`・`ChocolateyLastPathUpdate` を削除する
+   - 環境変数 `PATH` から、Chocolatey の `bin` フォルダの項目を外す
+
+   公式のページは、この作業がとても破壊的だと警告しています。実行する前に、必ず公式のページの原文を読んでください。
+
+Windows の更新のほか、.NET Framework・Visual C++ の再頒布可能パッケージ（ランタイム）も一緒に入ることがあります（.NET とランタイムは実機で見た例で、この章の出典には書かれていません）。ほかのソフトも使うことがあるので、残しておくほうが安全です。
+
+最後に、**新しい** PowerShell のウィンドウを開き、次を実行します。
+
+```powershell
+py -0p
+```
+
+```powershell
+choco --version
+```
+
+**期待する結果**
+
+`py -0p` の一覧に、取り除いた版の Python が出なくなります。`choco --version` は、コマンドが見つからないというエラーになります（Windows と Python のランチャーの動作の想定で、この章の出典には書かれていません）。
+
+読み方: `py` そのものが見つからなくなったときは、Python のランチャーも一緒に消えています。追加ツールで入った Python がランチャーを置き換えていた場合に起こりえます（この点は確かめていません）。そのときは、前から使っていた版の Python のインストーラを開き、「Modify」でランチャー（py launcher）を選び直して入れ直します（この対処の手順も、この章では確かめていません）。
 
 ## 出典
 
@@ -180,8 +233,13 @@ Hello from Electron 👋
 | [2] | Electron Docs「Prerequisites」 | https://www.electronjs.org/docs/latest/tutorial/tutorial-prerequisites |
 | [3] | Node.js「Download Node.js」 | https://nodejs.org/en/download |
 | [4] | GitHub「nodejs/node」README（Verifying binaries の節） | https://github.com/nodejs/node/blob/main/README.md |
-| [5] | Node.js のダウンロードのフォルダ（v24.24.0） | https://nodejs.org/dist/v24.24.0/ |
+| [5] | Node.js のダウンロードのフォルダ（v26.15.0） | https://nodejs.org/dist/v26.15.0/ |
 | [6] | Microsoft Learn「Get-FileHash」 | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash |
-| 内部 | このリポジトリの `docs/tech_selection.md`（5-7 節と出典の表）。上の 6 つを取得して整理した調査の記録 | （リポジトリ内） |
+| [7] | GitHub「nodejs/node」`tools/msvs/install_tools/install_tools.bat`（追加ツールを入れるスクリプト） | https://github.com/nodejs/node/blob/main/tools/msvs/install_tools/install_tools.bat |
+| [8] | GitHub「nodejs/node-gyp」README（On Windows の節） | https://github.com/nodejs/node-gyp/blob/main/README.md |
+| [9] | Microsoft「Microsoft Diagnostic and Build Tools for Visual Studio 2026」ライセンス条文と「Visual Studio Community」の製品のページ | https://visualstudio.microsoft.com/vs2026-ga-diagnostic-buildtools/ ・ https://visualstudio.microsoft.com/vs/community/ |
+| [10] | Microsoft Learn「Uninstall or remove Visual Studio」 | https://learn.microsoft.com/en-us/visualstudio/install/uninstall-visual-studio |
+| [11] | Chocolatey Docs「Uninstalling Chocolatey」と「Uninstall Command」 | https://docs.chocolatey.org/en-us/choco/uninstallation ・ https://docs.chocolatey.org/en-us/choco/commands/uninstall |
+| 内部 | このリポジトリの `docs/tech_selection.md`（5-7 節・5-8 節と出典の表）。上の出典を取得して整理した調査の記録 | （リポジトリ内） |
 
 文章は自分の言葉による要約で、公式の文書の逐語の転載ではありません。
