@@ -109,7 +109,17 @@
 - **非同期**: コマンド形式で `"async": true` を付けると、Claude を待たせずにバックグラウンドで動く。非同期のフックは、動作の制御（`decision`・`continue` など）ができない。バックグラウンドになった後は `timeout` が適用されない（`asyncRewake` は適用される）。`claude -p` では、終わっていない非同期のフックはセッションの終わりに強制終了される [1]（Run hooks in the background）。アバターは状態を受け取るだけなので、`async` にして Claude を遅らせない作りにしやすい。
 - **出力が Claude Code の動作に影響する条件**: 終了コード 0 は成功。2 は、ブロックできるイベントでブロック（`PreToolUse` は、JSON で `allow` を返しても、終了コード 2 ならブロックされたまま）。それ以外の非 0 は、ブロックしないエラー（`onFailure: "block"` を設定した場合を除く。v2.1.295 以降）。標準出力のプレーンテキストが Claude の文脈に入るのは、`UserPromptSubmit`・`UserPromptExpansion`・`SessionStart`・`PostModelSwitch` だけ [1]（Exit code output）。状態を送るだけのフックは、何も出力せず終了コード 0 で終わらせれば、Claude の動作に影響しない。`Notification`・`StopFailure`・`Interrupt` は、出力・終了コードの効果がほぼ無い（ブロックも変更もできない）[1]（各イベントの節）。`Stop` は、終了コード 2 で応答を続けさせてしまう（連続 8 回が上限）ので、アバターのフックは終了コード 2 を返さない [1]（Stop）。
 - **Windows**: 公式は、Windows で `"shell": "powershell"` を指定してフックを PowerShell で動かす方法を載せている。PowerShell 7 以降の `pwsh.exe` を自動で見つけ、無ければ `powershell.exe`（Windows PowerShell 5.1）に戻る。プロジェクトのフォルダの参照は `${CLAUDE_PROJECT_DIR}` か `$env:CLAUDE_PROJECT_DIR` と書く（素の `$CLAUDE_PROJECT_DIR` は PowerShell で空になる）[1]（Windows PowerShell tool）。別の節の例には、`powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script>` の形もある [1]（PreModelSwitch・Elicitation の例）。実行ポリシーの `Bypass` は、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する。
-- **設定ファイル**: フックは設定ファイルの `hooks` に書く（イベント名 → matcher → hooks の配列の入れ子）[1]（Matcher syntax の例）。設定ファイルの置き場の違い（ユーザー・プロジェクト・ローカル）の詳細は、この調査では確かめていない。
+- **設定ファイル**: フックは設定ファイルの `hooks` に書く（イベント名 → matcher → hooks の配列の入れ子）[1]（Matcher syntax の例）。設定ファイルの置き場の違い（ユーザー・プロジェクト・ローカル）は、2026-12-13 に確かめた（次の 1-5-2）。
+
+#### 1-5-2. 設定ファイルの置き場と、フックの配り方（2026-12-13 に追加）
+
+- **置き場ごとの範囲**: `~/.claude/settings.json`（ユーザー）のフックは、その PC のすべてのプロジェクトで動く（"A user-level hook applies in all projects"）。`.claude/settings.json`（共有のプロジェクトの設定）はそのプロジェクトだけで、リポジトリにコミットして共有できる。`.claude/settings.local.json`（手元だけのプロジェクトの設定）はそのプロジェクトだけで、共有しない。ほかに、組織が配る設定と、プラグインの `hooks/hooks.json`（プラグインを有効にしたとき）がある [1]（フックの置き場の表）[88]。
+- **合わさり方**: 置き場の違うフックは、上書きし合わずに合わさる。同じフックを複数の設定ファイルに書いても 1 回だけ動く [1]。
+- **プラグインで配る**: フックはプラグインに同梱して配れる。プラグインが動かすものは、使う人の権限で動く [89]。
+- **`args` の中の変数**: `${CLAUDE_PLUGIN_ROOT}` などのパスの置き換えは、`command` と `args` の各要素に行われる。`CLAUDE_PROJECT_DIR` は環境変数としても渡される。`args` の中で `${CLAUDE_PROJECT_DIR}` が置き換えられると明記した文は、見つけていない [1]。
+- **Windows の `args`**: `args` で直接起動する形では、`command` が実在の実行ファイル（`.exe` など）を指す必要がある [1]。
+- **非同期のフックどうしの順番**: 文書に記述が無い（未確認）。非同期のフックは、実行ごとに別のバックグラウンドのプロセスになる [1]。
+- 取得は、ページを読む道具が原文の短い文を添えて返す形で行った。[1] の末尾の約 5,000 字は読んでいない。
 
 ### 1-6. セキュリティ上の注意（公式の記述）
 
@@ -401,7 +411,7 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 ### 5-2. Electron のファイルの監視と右クリックのメニュー
 
 - **main プロセス**: main プロセスは Node.js の環境で動き、Node.js の API をすべて使える [79]。
-- **ファイルの監視**: Node.js の `fs.watch` は、プラットフォームの間で完全には一貫せず、使えない場面がある、と公式が注意している。Windows では `ReadDirectoryChangesW` に依り、監視しているフォルダを移動・名前の変更すると通知が来ない [78]。`fs.watchFile` は stat による定期の確認（既定の間隔は 5007 ミリ秒）で、遅く信頼性も劣るので、できれば `fs.watch` を使うよう勧めている [78]。調査④の [70] は、どちらも使わず 600 ミリ秒ごとにファイルを読んでいる。監視の通知を使うか、一定の間隔で読むかは、設計で決める（同じことは Tauri の `fs` の監視 [50] にも当てはまる）。
+- **ファイルの監視**: Node.js の `fs.watch` は、プラットフォームの間で完全には一貫せず、使えない場面がある、と公式が注意している。Windows では `ReadDirectoryChangesW` に依り、監視しているフォルダを移動・名前の変更すると通知が来ない [78]。`fs.watchFile` は stat による定期の確認（既定の間隔は 5007 ミリ秒）で、遅く信頼性も劣るので、できれば `fs.watch` を使うよう勧めている [78]。調査④の [70] は、どちらも使わず 600 ミリ秒ごとにファイルを読んでいる。監視の通知を使うか、一定の間隔で読むかは、設計で決める（同じことは Tauri の `fs` の監視 [50] にも当てはまる）。（2026-12-13 に、一定の間隔で読むと決めた。構成案の 6）
 - **右クリックのメニュー**: `Menu` は main プロセスの部品で、`menu.popup()` がウィンドウにコンテキストメニューを出す [77]。
 
 ### 5-3. three.js と three-vrm を npm 無しで使えるか
@@ -435,6 +445,15 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - three.js・three-vrm のファイルを手元に置いて npm 無しで読む公式の手順（公式の導入のページには無い [83]）。Electron・Tauri のアプリの中では、ファイルを直接開く形と手元のサーバーのどちらに当たるか。
 - Electron の側の、透過・最前面のウィンドウやクリックの透過の不具合の報告。
 - VOICEVOX・Piper の待ち受けるホストの既定値。Piper の日本語の声のモデルの名前と、その声のライセンス（調査②の MODEL_CARD のたどり方 [24] で確かめる）。VOICEVOX のキャラクターごとの規約（調査②）。
+
+### 5-7. 試作の始め方とテストの道具（2026-12-13 に追加）
+
+- **Electron の始め方**: 公式の最初のチュートリアルは、`npm init`（入口は `main.js`。作者と説明は何でもよいが、後のパッケージングで要る）のあと、`npm install electron --save-dev` で Electron を開発用の依存として入れる。起動は `package.json` の `"start": "electron ."` で、`npm run start` で動かす。最初の `main.js` は1行の `console.log` で、端末に文が出ることを確かめる。Windows では WSL を使わないよう注意がある [90]。
+- **Electron Forge**: パッケージングと配布のための道具。Electron 本体に配るための道具が入っていないので、公式のチュートリアルはパッケージングの章で、できているプロジェクトに後から足す [91]。
+- **`node:test`**: Node.js に入っているテストの道具で、Node.js 20 から安定版。npm での導入は要らず、`node --test` で動かす。カバレッジなど一部の機能は実験的 [92]。
+- **Node.js の版**: 2026-12-13 の時点で、24 系の最新は v24.24.0 で、版の一覧に LTS と表示されている（ダウンロードのページの版の一覧）。Windows では、PC 全体に入れるときは `.msi` のインストーラを使うよう書かれている [93]。
+- **版の確かめ方**: Electron の Prerequisites は、Node.js の LTS の最新版を勧め、`node -v`・`npm -v` で入っている版が表示されると書いている [39]。
+- **インストーラが本物かの確かめ方**: 公式の README の「Verifying binaries」は、各版のダウンロードのフォルダにある `SHASUMS256.txt.asc`（ファイルごとの SHA の値と、リリースの担当者の署名）を使い、`gpgv` で署名を確かめてから `shasum --check` で照らす手順を示す。Windows 用のコマンドは書かれていない [94]。v24.24.0 のフォルダには `SHASUMS256.txt` と、Windows の x64 用の `node-v24.24.0-x64.msi` がある [95]。PowerShell の `Get-FileHash` は、既定で SHA256 を使う [96]。
 
 ## 出典
 
@@ -527,6 +546,15 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 | [85] | tauri-apps/tauri issue #6164「Add forward option to `setIgnoreCursorEvents`」 | https://github.com/tauri-apps/tauri/issues/6164 | 2026-12-12 |
 | [86] | tauri-apps/tauri issue #15947（Windows 10 の透過・最前面のウィンドウが黒くなる不具合の報告） | https://github.com/tauri-apps/tauri/issues/15947 | 2026-12-12 |
 | [87] | Microsoft Learn「Introduction to Microsoft Edge WebView2」 | https://learn.microsoft.com/en-us/microsoft-edge/webview2/ | 2026-12-12 |
+| [88] | Claude Code Docs「Settings」 | https://code.claude.com/docs/en/settings | 2026-12-13 |
+| [89] | Claude Code Docs「Plugins」 | https://code.claude.com/docs/en/plugins | 2026-12-13 |
+| [90] | Electron Docs「Building your First App」 | https://www.electronjs.org/docs/latest/tutorial/tutorial-first-app | 2026-12-13 |
+| [91] | Electron Docs「Packaging Your Application」 | https://www.electronjs.org/docs/latest/tutorial/tutorial-packaging | 2026-12-13 |
+| [92] | Node.js Docs「Test runner」 | https://nodejs.org/api/test.html | 2026-12-13 |
+| [93] | Node.js「Download Node.js」 | https://nodejs.org/en/download | 2026-12-13 |
+| [94] | GitHub「nodejs/node」README（Verifying binaries の節） | https://github.com/nodejs/node/blob/main/README.md | 2026-12-13 |
+| [95] | Node.js のダウンロードのフォルダ（v24.24.0） | https://nodejs.org/dist/v24.24.0/ | 2026-12-13 |
+| [96] | Microsoft Learn「Get-FileHash」 | https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/get-filehash | 2026-12-13 |
 
 [1] の本文中の節の見出しは、本文の各主張の末尾に括弧で示した。取得は、ページを読む道具（WebFetch）が小さなモデルで要約して返す形で、ページ全体（約 30 万字）を範囲を分けて複数回読んだ。要約を通しているため、細かい条件の書きぶりは原文との差がありうる。
 

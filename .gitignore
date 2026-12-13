@@ -15,3 +15,6 @@ Desktop.ini
 
 # 公開しない素材・下書きを手元にだけ置くフォルダ
 local/
+
+# npm で入れたパッケージ（package.json と package-lock.json から作り直せる）
+node_modules/

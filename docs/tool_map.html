@@ -174,6 +174,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <span class="arrow-key">矢印: 状態・データが流れる向き</span>
       </div>
       <p class="sub">決まったこと（2026-12-12）: 層5の基盤は Electron、層4の受け渡しは試作ではファイル（<a href="qa_log.md">qa_log.md</a>）。層6は、基盤を Electron に決めたので Node.js（版は 24）が『必ず使う』になり、ほかの基盤のためのものは『採らなかった』です。層7は、段階3で VRM を表示する場合の『必ず使う』です。</p>
+      <p class="sub">決まったこと（2026-12-13）: 試作の段階 1 の作りを決めました（<a href="architecture_options.md">architecture_options.md</a> の 6）。層3のフックのスクリプトは bash、層4の状態のファイルは一時フォルダの下の専用のフォルダに置き、一定の間隔で読む、層8の段階 1 の仮の絵は Claude が書く SVG です。</p>
 
       <div class="map" id="map">
         <div class="layer l1"><h3>1. 状態を出すもの</h3>
@@ -184,10 +185,10 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <div class="arr a2" aria-hidden="true">↓</div>
         <div class="layer l3"><h3>3. フックのスクリプトの言語</h3>
           <div class="items">
-            <button type="button" aria-pressed="false" class="tool c-comp" data-id="powershell">PowerShell</button>
-            <button type="button" aria-pressed="false" class="tool c-comp" data-id="bash">bash</button>
-            <button type="button" aria-pressed="false" class="tool c-comp" data-id="node3">Node.js</button>
-            <button type="button" aria-pressed="false" class="tool c-comp" data-id="py3">Python</button>
+            <button type="button" aria-pressed="false" class="tool c-drop" data-id="powershell">PowerShell</button>
+            <button type="button" aria-pressed="false" class="tool c-dec" data-id="bash">bash</button>
+            <button type="button" aria-pressed="false" class="tool c-drop" data-id="node3">Node.js</button>
+            <button type="button" aria-pressed="false" class="tool c-drop" data-id="py3">Python</button>
           </div></div>
         <div class="arr a3" aria-hidden="true">↓</div>
         <div class="layer l4"><h3>4. 状態の受け渡し</h3>
@@ -230,10 +231,10 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
         <div class="side1">
           <div class="layer"><h3>8. 絵を作る（段階1の 2D）</h3>
             <div class="items stack">
-              <button type="button" aria-pressed="false" class="tool c-comp" data-id="krita">Krita</button>
-              <button type="button" aria-pressed="false" class="tool c-comp" data-id="inkscape">Inkscape</button>
-              <button type="button" aria-pressed="false" class="tool c-comp" data-id="svg">Claude が書く SVG</button>
-              <button type="button" aria-pressed="false" class="tool c-comp" data-id="free">フリー素材</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="krita">Krita</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="inkscape">Inkscape</button>
+              <button type="button" aria-pressed="false" class="tool c-dec" data-id="svg">Claude が書く SVG</button>
+              <button type="button" aria-pressed="false" class="tool c-later" data-id="free">フリー素材</button>
             </div></div>
           <div class="layer"><h3>9. 2D の動き（段階2）</h3>
             <div class="items stack">
@@ -326,12 +327,12 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 
   <section class="card" aria-labelledby="s-q">
     <h2 id="s-q">まだ決めていないことの問い</h2>
-    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）と状態の受け渡し（試作ではファイル）は決まったので、次の 4 つを決めます。</p>
+    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）・状態の受け渡し（試作ではファイル）・試作の段階 1 の作り（2026-12-13。<a href="architecture_options.md">architecture_options.md</a> の 6）は決まったので、次の 4 つがまだ決まっていません。</p>
     <div class="qs">
-      <div class="q"><h3>フックのスクリプトを何で書くか</h3><p>PowerShell・bash・Node.js など。公開した手順を写す人の OS も考える。</p></div>
-      <div class="q"><h3>状態のファイルを置くフォルダはどこか</h3></div>
-      <div class="q"><h3>状態のファイルを、監視の通知で読むか、一定の間隔で読むか</h3><p>更新の速さと読みに行く手間を、試作で確かめて決める。</p></div>
-      <div class="q"><h3>段階 1 の仮の絵をどうするか</h3><p>分岐点 3 の「仮の絵で先に動作を作る案」。</p></div>
+      <div class="q"><h3>自作の素材のライセンス</h3><p>Anthropic の利用規約を確かめてから決める。</p></div>
+      <div class="q"><h3>音声合成（段階 4）</h3></div>
+      <div class="q"><h3>非同期と同期、判断待ちのイベントの見直し</h3><p>判断待ちのイベントは <code>Notification</code> と <code>PermissionRequest</code>。試作で確かめる。</p></div>
+      <div class="q"><h3>承認の回答をアバターのアプリを通して行う案</h3><p>アプリがツールの実行を許可できる仕組みになるので、取り上げるときはセキュリティを重視して検討する。</p></div>
     </div>
   </section>
 
@@ -363,7 +364,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 (function(){
   function T(layer,cls,kubun,what,role,note,url,urlNote){return {layer:layer,cls:cls,kubun:kubun,what:what,role:role,note:note,url:url||null,urlNote:urlNote||''};}
   var L1='1. 状態を出すもの',L2='2. 状態を知らせる仕組み',L3='3. フックのスクリプトの言語',L4='4. 状態の受け渡し',L5='5. ウィンドウを作る仕組み（基盤）',L6='6. 基盤を動かす・作るのに要るもの',L7='7. 画面の描画（段階3の 3D）',L8='8. 絵を作る（段階1の 2D）',L9='9. 2D の動き（段階2）',L10='10. 3D のモデルを作る（段階3）',L11='11. 声（段階4）',L12='12. 作ったものの管理と公開';
-  var KM='必ず使う（競合なし）',KC='競合する候補（未決）',KL='後の段階で決める',KX='採らなかった',KX6='採らなかった（採らなかった基盤のときに要るもの）';
+  var KM='必ず使う（競合なし）',KC='競合する候補（未決）',KL='後の段階で決める',KX='採らなかった',KX6='採らなかった（採らなかった基盤のときに要るもの）',KX3='採らなかった（層3としては）',KD='決定済み';
   var D={
   claude:['Claude Code',T(L1,'must',KM,
     'AI がコードを読み、ファイルを編集し、コマンドを実行して開発を手伝う道具。公式は「agentic coding tool」（自分で段取りを進めるコーディングの道具）と説明している。ターミナル・エディタの拡張・デスクトップアプリ・ブラウザで使える。出典 [G2]',
@@ -374,30 +375,30 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     '状態の変化を検知する入口。イベントごとにスクリプトを動かし、状態だけを書き出す。プロンプトやコマンドの中身は読まず、記録も送信もしない作りにする（調査①の 1-2・1-6）。',
     '競合なし。入力にはプロンプト・コマンド・パスなどの中身が含まれうる（調査①の 1-2）。フックはユーザーの全権限でコマンドを実行するので、公式は設定前の確認を求めている（調査①の 1-6）。イベント数は 35、状態との対応は調査①の 1-1・1-3。細部は実装の前に原文で再確認する（調査①の冒頭）。',
     'https://code.claude.com/docs/en/hooks')],
-  powershell:['PowerShell',T(L3,'comp',KC,
+  powershell:['PowerShell',T(L3,'drop',KX3,
     'Windows・Linux・macOS で動く、コマンドを打つ画面（シェル）とスクリプト言語と設定管理の仕組み。文字ではなく .NET のオブジェクトを受け渡すのが特徴。JSON などの形式を標準で扱える。出典 [G3]',
-    'フックのスクリプトの言語の候補。フックの設定で shell に powershell を指定して動かせる（調査①の 1-5）。',
-    'bash・Node.js・Python と競合（未決）。公式のフックの資料には、-ExecutionPolicy Bypass を使う例も載っているが、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する（調査①の 1-5）。',
+    'フックのスクリプトの言語の候補だった（採らなかった）。フックの設定で shell に powershell を指定して動かせる（調査①の 1-5）。',
+    'bash・Node.js・Python と競合した。bash に決めたので採らなかった（docs/architecture_options.md の 6）。公式のフックの資料には、-ExecutionPolicy Bypass を使う例も載っているが、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する（調査①の 1-5）。',
     'https://learn.microsoft.com/en-us/powershell/scripting/overview')],
-  bash:['bash',T(L3,'comp',KC,
+  bash:['bash',T(L3,'dec',KD,
     'GNU プロジェクトのコマンド画面（シェル）。従来の sh と互換で、行の編集・履歴・関数・配列などの機能が加わっている。出典 [G4]',
-    'フックのスクリプトの言語の候補。フックの shell の既定は bash で、Windows では Git Bash を使う（調査①の 1-5）。',
-    'PowerShell・Node.js・Python と競合（未決）。Windows で Git Bash が無ければ、フックの既定は PowerShell になる（調査①の 1-5）。',
+    'フックのスクリプトの言語（決定済み）。フックの shell の既定は bash で、Windows では Git Bash を使う（調査①の 1-5）。',
+    'PowerShell・Node.js・Python と競合したが、bash に決めた（docs/architecture_options.md の 6、経緯は docs/qa_log.md）。Windows で Git Bash が無ければ、フックの既定は PowerShell になる（調査①の 1-5）。',
     'https://www.gnu.org/software/bash/')],
-  node3:['Node.js',T(L3,'comp',KC,
+  node3:['Node.js',T(L3,'drop',KX3,
     'JavaScript をブラウザの外（パソコン上）で動かす実行環境。公式は「非同期でイベント駆動の JavaScript の実行環境」と説明し、多数の接続を同時に扱うネットワークの道具作りを想定している。出典 [G5]',
-    '2つある。(1) フックのスクリプトの言語の候補。(2) Electron でアプリを作るときに開発に要るもの（層6）。',
-    '(1) では PowerShell・bash・Python と競合（未決）。(2) では Electron の開発に Node.js が要る（調査③の (g) の Electron）。three.js を公式が勧める npm で入れる場合は、Tauri でも Node.js が要る（調査の 5-5）。',
+    '2つある。(1) フックのスクリプトの言語の候補だった（採らなかった）。(2) Electron でアプリを作るときに開発に要るもの（層6。必ず使う）。',
+    '(1) では PowerShell・bash・Python と競合したが、bash に決めたので採らなかった（docs/architecture_options.md の 6）。(2) では Electron の開発に Node.js が要る（調査③の (g) の Electron）。three.js を公式が勧める npm で入れる場合は、Tauri でも Node.js が要る（調査の 5-5）。',
     'https://nodejs.org/en/about')],
-  py3:['Python',T(L3,'comp',KC,
+  py3:['Python',T(L3,'drop',KX3,
     '初心者にも使いやすく、ほとんどの環境で動くプログラミング言語。標準の部品と、PyPI にある多数の追加の部品で、Web・データベース・GUI などを作れる。出典 [G6]',
-    '2つある。(1) フックのスクリプトの言語の候補。(2) tkinter・PySide6 でアプリを作るときの実行環境（層6）。',
-    '(1) では PowerShell・bash・Node.js と競合（未決）。(2) では、tkinter は Python 標準、PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。基盤は Electron に決めたので、(2) の用途では使わない。',
+    '2つある。(1) フックのスクリプトの言語の候補だった（採らなかった）。(2) tkinter・PySide6 でアプリを作るときの実行環境（層6）。',
+    '(1) では PowerShell・bash・Node.js と競合したが、bash に決めたので採らなかった（docs/architecture_options.md の 6）。(2) では、tkinter は Python 標準、PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。基盤は Electron に決めたので、(2) の用途では使わない。',
     'https://www.python.org/about/')],
   file:['セッションごとのファイル',T(L4,'dec','決定済み（試作ではファイル）',
     'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 回の起動）ごとに別のファイルにする。',
-    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻だけ。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。',
-    '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読む（未決。調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
+    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻・再開の印だけ（開始の印は別のファイル。docs/architecture_options.md の 6）。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。置き場所は、一時フォルダの下の専用のフォルダ（例: /tmp/claude-code-avatar/）。読む方法は、一定の間隔で読む（読む処理は受け口の 1 か所にまとめる）。2026-12-13 に決めた（docs/architecture_options.md の 6）。',
+    '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読むかを比べ、一定の間隔で読むに決めた（調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
   http:['手元の HTTP',T(L4,'drop','採らなかった（試作では。受け口で差し替えられる）',
     'フックのスクリプトが、同じパソコン内の HTTP の宛先（127.0.0.1）へ状態を送り、アプリが受け取る方法。',
     '採らなかった（試作では。比べ直した観点は docs/qa_log.md）。',
@@ -430,7 +431,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
   node6:['Node.js（Electron のとき）',T(L6,'must','必ず使う（競合なし）（基盤を Electron に決めたので要る）',
     '層3の Node.js を参照。出典 [G5]',
     'Electron のアプリを作るとき、開発に要る。使う人の PC には要らない（調査③の (g) の Electron [39]）。版は 24 に決めた（docs/qa_log.md）。',
-    '層3では、フックのスクリプトの言語としても候補に挙がっている。',
+    '層3では、フックのスクリプトの言語の候補にも挙がったが、bash に決めたので採らなかった。',
     'https://nodejs.org/en/about')],
   rust:['Rust（Tauri のとき）',T(L6,'drop',KX6,
     '信頼性と効率を両立するプログラミング言語。実行時の管理の仕組み（ガベージコレクタ）が無く速く、メモリや並行処理の誤りをコンパイルの時点で防ぐ設計。パッケージ管理・ビルドの道具も付く。出典 [G13]',
@@ -450,7 +451,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
   py6:['Python（tkinter・PySide6 のとき）',T(L6,'drop',KX6,
     '層3の Python を参照。出典 [G6]',
     'tkinter は Python に標準で付く（調査③の 3-3）。PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。',
-    '層3では、フックのスクリプトの言語としても候補に挙がっている。基盤の tkinter・PySide6 は採らなかったので、層6としては使わない。',
+    '層3では、フックのスクリプトの言語の候補にも挙がったが、bash に決めたので採らなかった。基盤の tkinter・PySide6 は採らなかったので、層6としては使わない。',
     'https://www.python.org/about/')],
   godoted:['Godot のエディタ（Godot のとき）',T(L6,'drop',KX6,
     '層5の Godot を参照。ゲームの部品の配置・設定・書き出しを行う、Godot の作業用の画面。出典 [G9]',
@@ -472,23 +473,23 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     '段階3の 3D モデルの形式。three-vrm が読み込む。',
     'Godot は VRM を公式の機能として読み込める記述が確かめられていない（調査③の 3-2 [55][56]）。VRM モデルのライセンスの仕組みは、仕様側を確かめていない（調査②の 2-4）。',
     'https://vrm.dev/en/')],
-  krita:['Krita',T(L8,'comp',KC,
+  krita:['Krita',T(L8,'later',KL,
     '無料のオープンソースのお絵かきソフト。ブラシ・レイヤー・アニメーションの道具がそろう。出典 [G18]',
-    '状態ごとの静止画（段階1）を描く道具の候補。',
+    '状態ごとの静止画（段階1）を描く道具の候補。後の段階で決める（段階1の仮の絵は Claude が書く SVG）。',
     'GPL v3。どんな目的でも無料で、作ったものは作者のもの（調査②の 2-2 [2]）。同梱のブラシ等の条件は未確認（調査②の 2-4）。',
     'https://krita.org/en/')],
-  inkscape:['Inkscape',T(L8,'comp',KC,
+  inkscape:['Inkscape',T(L8,'later',KL,
     '無料のオープンソースのベクターグラフィックス（拡大しても荒れない線と面の絵）のエディタ。イラスト・Web デザイン向けで、多くのファイル形式を扱える。出典 [G19]',
-    '状態ごとの絵（SVG）を描く道具の候補。',
+    '状態ごとの絵（SVG）を描く道具の候補。後の段階で決める（段階1の仮の絵は Claude が書く SVG）。',
     'GPL 系。商用利用の明記と、作った SVG の扱いは公式で確かめられていない（調査②の 2-2・2-4）。',
     'https://inkscape.org/')],
-  svg:['Claude が書く SVG',T(L8,'comp',KC,
+  svg:['Claude が書く SVG',T(L8,'dec','決定済み（段階1の仮の絵）',
     'ツールではない。SVG は文字（コード）で絵を表すファイル形式で、Claude が直接書くことができる。',
-    '仮の絵の案。描画ツールを導入せずに済む（docs/idea_origin.md の分岐点3）。',
-    'Claude の機能で作った画像の権利・利用条件は、使う前に確かめる（docs/idea_origin.md）。',null)],
-  free:['フリー素材',T(L8,'comp',KC,
+    '段階1の仮の絵（決定済み）。描画ツールを導入せずに済む（docs/idea_origin.md の分岐点3）。',
+    'Claude の機能で作った画像の権利・利用条件は、使う前に確かめる（docs/idea_origin.md）。Anthropic・Claude のロゴやマスコットに似せない。コミットの前に、Anthropic の利用規約で出力の扱いを確かめる（docs/architecture_options.md の 6）。',null)],
+  free:['フリー素材',T(L8,'later',KL,
     'ツールではない。配布されている無料の絵。',
-    '仮の絵の案。',
+    '仮の絵の案だった。段階1の仮の絵は Claude が書く SVG に決めたので、後の段階で決める。',
     '再配布の条件を確かめる。リポジトリに入れないなら local/ に置く（docs/idea_origin.md の分岐点3）。',null)],
   live2d:['Live2D',T(L9,'later',KL,
     '描いた 2D の絵を動かすソフト。公式は Cubism Editor を「Software that directly animates your original drawings」と説明する。アプリやゲーム・VTuber の配信などに使われ、SDK でアプリに組み込める。出典 [G20]',

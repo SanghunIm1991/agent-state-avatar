@@ -100,8 +100,9 @@ layer_label(y2 - 5, ["2. 状態を知らせる", "仕組み"])
 y3f = y2 + BH + GAP
 y3 = y3f + FP
 x3 = MC - (4 * CW + 3 * CG) / 2
+# フックのスクリプトは bash に決めた（2026-12-13）。ほかの3つは採らなかった
 for i, (bid, name) in enumerate([("ps", "PowerShell"), ("bash", "bash"), ("node3", "Node.js"), ("py3", "Python")]):
-    box(bid, x3 + i * (CW + CG), y3, CW, BH, "compete", [name])
+    box(bid, x3 + i * (CW + CG), y3, CW, BH, "decided" if bid == "bash" else "rejected", [name])
 frame("L3", x3 - FP, y3f, 4 * CW + 3 * CG + 2 * FP, BH + 2 * FP)
 layer_label(y3f + 4, ["3. フックの", "スクリプトの言語"])
 # 層4
@@ -160,7 +161,8 @@ def side_group(fid, y, title, cat, names):
     h = TITLE_H + n * SBH + (n - 1) * SBG + 8
     frame(fid, IX0, y, IX1 - IX0, h, title)
     for i, nm in enumerate(names):
-        box(f"{fid}_{i}", IX0 + 8, y + TITLE_H + i * (SBH + SBG), IX1 - IX0 - 16, SBH, cat, [(nm, 12)])
+        c = cat[i] if isinstance(cat, list) else cat
+        box(f"{fid}_{i}", IX0 + 8, y + TITLE_H + i * (SBH + SBG), IX1 - IX0 - 16, SBH, c, [(nm, 12)])
     return y + h
 
 
@@ -176,7 +178,8 @@ asset_bot = ARROW_A + 12
 asset_top = asset_bot - inner_total - 2 * 6
 frame("assets", SX0, asset_top, SX1 - SX0, asset_bot - asset_top)
 yy = asset_top + 6
-yy = side_group("L8", yy, "8. 絵を作る（段階1の 2D）", "compete", g8) + 6
+# 段階1の仮の絵は Claude が書く SVG に決めた（2026-12-13）。ほかは後の段階で決める
+yy = side_group("L8", yy, "8. 絵を作る（段階1の 2D）", ["later", "later", "decided", "later"], g8) + 6
 yy = side_group("L9", yy, "9. 2D の動き（段階2）", "later", g9) + 6
 yy = side_group("L10", yy, "10. 3D のモデルを作る（段階3）", "later", g10)
 # 声の枠: 上端を ARROW_B の上に置く
@@ -210,7 +213,7 @@ ly += 28
 frame("legend", SX0, ylg, SX1 - SX0, ly - ylg + 4, "凡例")
 # 出どころは図の下に1行
 ysrc = y12end + 36
-text(LX, ysrc, "出どころ: docs/tool_guide.md（2026-12-12 時点。未決のものは今後変わる）", size=12, fill="#444444")
+text(LX, ysrc, "出どころ: docs/tool_guide.md（2026-12-13 時点。未決のものは今後変わる）", size=12, fill="#444444")
 H = int(max(ysrc + 14, ly + 4 + 10))
 
 
