@@ -12,7 +12,9 @@ module.exports = {
   // 仮（根拠なし）2026-12-13 決定。docs/provisional_values.md を参照
   STALE_MS: 12 * 60 * 60 * 1000,
 
-  // フックが書くフォルダ（フックの CLAUDE_AVATAR_STATE_DIR と同じ場所）
+  // フックが書くフォルダ（フックの CLAUDE_AVATAR_STATE_DIR と同じ場所）。
+  // CLAUDE_AVATAR_STATE_DIR には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、
+  // ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため。
   STATE_DIR:
     process.env.CLAUDE_AVATAR_STATE_DIR || path.join(os.tmpdir(), 'claude-code-avatar'),
 

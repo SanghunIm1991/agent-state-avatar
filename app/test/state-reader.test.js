@@ -37,15 +37,16 @@ test('古いファイルは消え、関係ない名前は残る', async () => {
   const dir = await tmpDir();
   try {
     const old = new Date(Date.now() - 10 * 3600 * 1000);
-    for (const n of ['old.json', 'old.started', '.old.json.tmp.1', 'keep.txt', 'x.json.bak']) {
-      await fs.writeFile(path.join(dir, n), j('old', 'idle', 1));
+    const body = (n) => (n === 'old.started' ? '1\n' : n === 'x.json' ? '{"name":"pkg"}' : n === 'y.started' ? 'abc' : j('old', 'idle', 1));
+    for (const n of ['old.json', 'old.started', '.old.json.tmp.abc123', 'keep.txt', 'x.json.bak', 'x.json', 'y.started', '.foo.tmp.1']) {
+      await fs.writeFile(path.join(dir, n), body(n));
       await fs.utimes(path.join(dir, n), old, old);
     }
     await fs.writeFile(path.join(dir, 'new.json'), j('new', 'idle', 1));
     const r = mk(dir, Date.now());
     const snap = await r.readOnce();
     const left = (await fs.readdir(dir)).sort();
-    assert.deepEqual(left, ['keep.txt', 'new.json', 'x.json.bak']);
+    assert.deepEqual(left, ['.foo.tmp.1', 'keep.txt', 'new.json', 'x.json', 'x.json.bak', 'y.started']);
     assert.deepEqual(snap.sessions.map((s) => s.sessionId), ['new']);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });

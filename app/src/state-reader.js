@@ -46,10 +46,25 @@ function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot,
         // 読む間に消えた
       }
     }
-    const stale = new Set(logic.findStale(files, nowMs, staleMs));
-    for (const name of stale) {
+    // 消すのは、中身も確かめて、このアプリのファイルと分かったものだけ
+    const stale = new Set();
+    for (const name of logic.findStale(files, nowMs, staleMs)) {
+      let ok = false;
+      let m;
+      if (TMP_RE.test(name)) {
+        ok = true;
+      } else if ((m = JSON_RE.exec(name))) {
+        const text = await readText(name);
+        const entry = text == null ? null : logic.parseStateText(text);
+        ok = entry !== null && entry.sessionId === m[1];
+      } else if (STARTED_RE.test(name)) {
+        const text = await readText(name);
+        ok = text != null && logic.parseStartedText(text) !== null;
+      }
+      if (!ok) continue;
       try {
         await fs.unlink(path.join(dir, name));
+        stale.add(name);
       } catch {
         // 無視
       }

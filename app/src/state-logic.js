@@ -54,7 +54,7 @@ function selectSession(sessions, pinnedId) {
 
 const JSON_FILE_RE = /^([A-Za-z0-9_-]{1,128})\.json$/;
 const STARTED_FILE_RE = /^([A-Za-z0-9_-]{1,128})\.started$/;
-const TMP_FILE_RE = /^\..+\.tmp\..+$/;
+const TMP_FILE_RE = /^\.[A-Za-z0-9_-]{1,128}\.json\.tmp\.[A-Za-z0-9]{6,}$/;
 
 // 古いファイルの名前の配列。<id>.started は、同じ id の json があれば json と一緒に判定する
 // （開始の印は作成後に更新されないため、自身の mtime では生きたセッションの印が消える）

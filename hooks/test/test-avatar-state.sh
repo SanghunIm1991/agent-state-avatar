@@ -5,6 +5,7 @@
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SCRIPT="$HERE/../avatar-state.sh"
 TMP="$(mktemp -d)"
+[ -n "$TMP" ] && [ -d "$TMP" ] || { echo "mktemp に失敗"; exit 1; }
 trap 'rm -rf "$TMP"' EXIT
 export CLAUDE_AVATAR_STATE_DIR="$TMP/state"
 D="$CLAUDE_AVATAR_STATE_DIR"
@@ -91,7 +92,6 @@ check "引数なし: 何も作られない" $([ "$(count)" = 0 ] && [ "$RC" -eq 
 reset
 run thinking '{"session_id":"t1"}'
 run done '{"session_id":"t1"}'
-check "一時ファイルが残らない" $([ -z "$(ls -A "$D" | grep '^\..*\.tmp\.')" ] && echo 0 || echo 1)
-
+check "一時ファイルが残らない" $([ -z "$(ls -A "$D" | grep -E '^\.[A-Za-z0-9_-]+\.json\.tmp\.[A-Za-z0-9]{6,}$')" ] && echo 0 || echo 1)
 echo "成功: $PASS 件 / 失敗: $FAIL 件"
 [ "$FAIL" -eq 0 ] || exit 1

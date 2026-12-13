@@ -1,5 +1,6 @@
 {
   "name": "app",
+  "productName": "claude-code-avatar",
   "version": "1.0.0",
   "description": "Claude Code の状態に合わせて顔が変わる、デスクトップ常駐のアバター（段階 1 の試作）",
   "license": "MIT",

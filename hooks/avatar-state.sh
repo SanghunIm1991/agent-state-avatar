@@ -4,8 +4,8 @@
 # 使い方: bash avatar-state.sh <start|thinking|tool|waiting|done|failed|end>
 #   標準入力にフックの入力の JSON が来る。
 #
-# 読むもの: 標準入力のうち "session_id" の値と、start のときだけ "source" の値。
-#   プロンプト・ツールの入力・コマンドなどの中身は、読まず・書かず・出力しない。
+# 読むもの: 標準入力の全体を受け取るが、取り出すのは session_id（と start のときの source）だけ。
+#   プロンプト・ツールの入力・コマンドなどの中身は、書かず・出力しない。
 # 書くもの: 状態のフォルダ（環境変数 CLAUDE_AVATAR_STATE_DIR、無ければ /tmp/claude-code-avatar）に
 #   <session_id>.json    ... 状態を 1 行の JSON で（一時ファイルに書いてから mv で置き換える）
 #   <session_id>.started ... 開始の印（UNIX 秒。無いときだけ作る）
@@ -46,7 +46,9 @@ main() {
     [ "$source" = resume ] && resumed=true
   fi
 
-  mkdir -p "$dir" || return 0
+  mkdir -p "$dir" 2>/dev/null
+  [ -d "$dir" ] || return 0
+  chmod 700 "$dir" 2>/dev/null # Git Bash の一部の環境では失敗するので無視する
   now=$(date +%s)
 
   # 開始の印: 無いときだけ作る（noclobber）
@@ -54,7 +56,7 @@ main() {
     ( set -C; printf '%s\n' "$now" > "$dir/$id.started" ) 2>/dev/null
   fi
 
-  tmp="$dir/.$id.json.tmp.$$"
+  tmp=$(mktemp "$dir/.$id.json.tmp.XXXXXX") || return 0
   if printf '{"session_id":"%s","state":"%s","time":%s,"resumed":%s}\n' "$id" "$state" "$now" "$resumed" > "$tmp"; then
     mv -f "$tmp" "$dir/$id.json" || rm -f "$tmp"
   else
