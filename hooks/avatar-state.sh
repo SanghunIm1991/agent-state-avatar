@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# avatar-state.sh: Claude Code のフックから呼ばれ、セッションの状態をファイルに書く。
+#
+# 使い方: bash avatar-state.sh <start|thinking|tool|waiting|done|failed|end>
+#   標準入力にフックの入力の JSON が来る。
+#
+# 読むもの: 標準入力のうち "session_id" の値と、start のときだけ "source" の値。
+#   プロンプト・ツールの入力・コマンドなどの中身は、読まず・書かず・出力しない。
+# 書くもの: 状態のフォルダ（環境変数 CLAUDE_AVATAR_STATE_DIR、無ければ /tmp/claude-code-avatar）に
+#   <session_id>.json    ... 状態を 1 行の JSON で（一時ファイルに書いてから mv で置き換える）
+#   <session_id>.started ... 開始の印（UNIX 秒。無いときだけ作る）
+#   end のときは、この 2 つだけを消す。
+# 失敗しても何も出力せず、終了コード 0 で終わる（Claude Code の動作に影響させない）。
+
+main() {
+  local arg="${1:-}" state
+  case "$arg" in
+    start) state=idle ;;
+    thinking) state=thinking ;;
+    tool) state=tool ;;
+    waiting) state=waiting ;;
+    done) state=done ;;
+    failed) state=failed ;;
+    end) state=end ;;
+    *) return 0 ;;
+  esac
+
+  local input id source resumed dir now tmp
+  input=$(cat)
+  id=$(printf '%s' "$input" | grep -o '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
+    | sed 's/^"session_id"[[:space:]]*:[[:space:]]*"\(.*\)"$/\1/')
+  printf '%s' "$id" | grep -Eq '^[A-Za-z0-9_-]{1,128}$' || return 0
+
+  dir="${CLAUDE_AVATAR_STATE_DIR:-/tmp/claude-code-avatar}"
+
+  if [ "$state" = end ]; then
+    [ -d "$dir" ] || return 0
+    rm -f "$dir/$id.json" "$dir/$id.started"
+    return 0
+  fi
+
+  resumed=false
+  if [ "$arg" = start ]; then
+    source=$(printf '%s' "$input" | grep -o '"source"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
+      | sed 's/^"source"[[:space:]]*:[[:space:]]*"\(.*\)"$/\1/')
+    [ "$source" = resume ] && resumed=true
+  fi
+
+  mkdir -p "$dir" || return 0
+  now=$(date +%s)
+
+  # 開始の印: 無いときだけ作る（noclobber）
+  if [ ! -e "$dir/$id.started" ]; then
+    ( set -C; printf '%s\n' "$now" > "$dir/$id.started" ) 2>/dev/null
+  fi
+
+  tmp="$dir/.$id.json.tmp.$$"
+  if printf '{"session_id":"%s","state":"%s","time":%s,"resumed":%s}\n' "$id" "$state" "$now" "$resumed" > "$tmp"; then
+    mv -f "$tmp" "$dir/$id.json" || rm -f "$tmp"
+  else
+    rm -f "$tmp"
+  fi
+  return 0
+}
+
+main "$@" >/dev/null 2>&1
+exit 0

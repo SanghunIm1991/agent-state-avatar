@@ -1,13 +1,13 @@
 {
   "name": "app",
   "version": "1.0.0",
-  "description": "",
+  "description": "Claude Code の状態に合わせて顔が変わる、デスクトップ常駐のアバター（段階 1 の試作）",
   "license": "MIT",
   "author": "",
   "type": "commonjs",
   "main": "main.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "test": "node --test test/",
     "start": "electron ."
   },
   "devDependencies": {

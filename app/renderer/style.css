@@ -1,0 +1,17 @@
+html, body {
+  margin: 0;
+  width: 160px;
+  height: 160px;
+  background: transparent;
+  overflow: hidden;
+  user-select: none;
+}
+#face {
+  display: block;
+  width: 160px;
+  height: 160px;
+  cursor: grab;
+}
+#face:active {
+  cursor: grabbing;
+}

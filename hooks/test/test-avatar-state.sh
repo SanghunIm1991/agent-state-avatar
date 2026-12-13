@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# avatar-state.sh のテスト。一時フォルダを状態のフォルダにして実行し、終わったら消す。
+# 使い方: bash hooks/test/test-avatar-state.sh（成功・失敗の件数を表示し、失敗があれば終了コード 1）
+
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SCRIPT="$HERE/../avatar-state.sh"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+export CLAUDE_AVATAR_STATE_DIR="$TMP/state"
+D="$CLAUDE_AVATAR_STATE_DIR"
+PASS=0; FAIL=0
+
+check() { # 説明 と 条件の終了コード
+  if [ "$2" -eq 0 ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "失敗: $1"; fi
+}
+run() { # 引数 と 標準入力
+  OUT=$(printf '%s' "$2" | bash "$SCRIPT" $1 2>&1); RC=$?
+}
+reset() { rm -rf "$D"; }
+count() { [ -d "$D" ] && ls -A "$D" | wc -l | tr -d ' ' || echo 0; }
+has() { grep -q -- "$2" "$1"; }
+
+# thinking
+reset
+run thinking '{"session_id":"abc-123","prompt":"secret text"}'
+check "thinking: 出力が空" $([ -z "$OUT" ] && echo 0 || echo 1)
+check "thinking: 終了コード 0" $([ "$RC" -eq 0 ] && echo 0 || echo 1)
+check "thinking: json ができる" $([ -f "$D/abc-123.json" ] && echo 0 || echo 1)
+J=$(cat "$D/abc-123.json" 2>/dev/null)
+check "thinking: state" $(echo "$J" | grep -q '"state":"thinking"' && echo 0 || echo 1)
+check "thinking: session_id" $(echo "$J" | grep -q '"session_id":"abc-123"' && echo 0 || echo 1)
+check "thinking: resumed=false" $(echo "$J" | grep -q '"resumed":false' && echo 0 || echo 1)
+check "thinking: time が数字" $(echo "$J" | grep -Eq '"time":[0-9]+,' && echo 0 || echo 1)
+check "プロンプトの中身を書かない" $(grep -rq 'secret' "$D" && echo 1 || echo 0)
+
+# started
+check "started ができる" $([ -f "$D/abc-123.started" ] && echo 0 || echo 1)
+check "started が数字 1 行" $(grep -Eq '^[0-9]+$' "$D/abc-123.started" && echo 0 || echo 1)
+echo 1000 > "$D/abc-123.started"
+run tool '{"session_id":"abc-123"}'
+check "2 回めで started が変わらない" $([ "$(cat "$D/abc-123.started")" = 1000 ] && echo 0 || echo 1)
+check "tool で state=tool" $(has "$D/abc-123.json" '"state":"tool"' && echo 0 || echo 1)
+
+# 状態の対応
+for pair in start:idle waiting:waiting done:done failed:failed; do
+  run "${pair%%:*}" '{"session_id":"m1"}'
+  check "対応 ${pair}" $(has "$D/m1.json" "\"state\":\"${pair##*:}\"" && echo 0 || echo 1)
+done
+
+# resumed
+reset
+run start '{"session_id":"r1","source":"resume"}'
+check "start+resume で true" $(has "$D/r1.json" '"resumed":true' && echo 0 || echo 1)
+run start '{"session_id":"r2","source":"startup"}'
+check "start+startup で false" $(has "$D/r2.json" '"resumed":false' && echo 0 || echo 1)
+run thinking '{"session_id":"r3","source":"resume"}'
+check "thinking に resume が混ざっても false" $(has "$D/r3.json" '"resumed":false' && echo 0 || echo 1)
+
+# end
+reset
+run thinking '{"session_id":"e1"}'
+run thinking '{"session_id":"e2"}'
+echo x > "$D/other.txt"
+run end '{"session_id":"e1"}'
+check "end で json が消える" $([ ! -e "$D/e1.json" ] && echo 0 || echo 1)
+check "end で started が消える" $([ ! -e "$D/e1.started" ] && echo 0 || echo 1)
+check "ほかのセッションが残る" $([ -f "$D/e2.json" ] && [ -f "$D/e2.started" ] && echo 0 || echo 1)
+check "無関係のファイルが残る" $([ -f "$D/other.txt" ] && echo 0 || echo 1)
+check "end: 出力が空・終了コード 0" $([ -z "$OUT" ] && [ "$RC" -eq 0 ] && echo 0 || echo 1)
+
+# 不正な session_id
+LONG=$(printf 'a%.0s' $(seq 1 129))
+for body in '{"session_id":"../x"}' '{"session_id":""}' '{"session_id":"a b"}' "{\"session_id\":\"$LONG\"}" '{}' ''; do
+  reset
+  run thinking "$body"
+  check "不正な入力で何も作られない: ${body:0:30}" $([ "$(count)" = 0 ] && [ "$RC" -eq 0 ] && [ -z "$OUT" ] && echo 0 || echo 1)
+done
+reset
+run end '{"session_id":"../x"}'
+check "end の不正な id で終了コード 0" $([ "$RC" -eq 0 ] && echo 0 || echo 1)
+ls "$TMP" | grep -qv '^state$' && check "フォルダの外に何も作られない" 1
+
+# 不明な引数・引数なし
+reset
+run bogus '{"session_id":"z1"}'
+check "不明な引数: 何も作られない" $([ "$(count)" = 0 ] && [ "$RC" -eq 0 ] && [ -z "$OUT" ] && echo 0 || echo 1)
+OUT=$(printf '%s' '{"session_id":"z1"}' | bash "$SCRIPT" 2>&1); RC=$?
+check "引数なし: 何も作られない" $([ "$(count)" = 0 ] && [ "$RC" -eq 0 ] && [ -z "$OUT" ] && echo 0 || echo 1)
+
+# 一時ファイルが残らない
+reset
+run thinking '{"session_id":"t1"}'
+run done '{"session_id":"t1"}'
+check "一時ファイルが残らない" $([ -z "$(ls -A "$D" | grep '^\..*\.tmp\.')" ] && echo 0 || echo 1)
+
+echo "成功: $PASS 件 / 失敗: $FAIL 件"
+[ "$FAIL" -eq 0 ] || exit 1

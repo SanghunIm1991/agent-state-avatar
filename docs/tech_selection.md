@@ -466,6 +466,15 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 - **Visual Studio Build Tools のライセンス**: 条文（2025-10-01 更新）は、使うには Visual Studio の製品（Community・Professional・Enterprise）のどれかの有効なライセンスが要るとする。例外として、ライセンスが無くても、第三者が OSI の承認したオープンソースのライセンスで公開し、自分のアプリのビルドに合理的に要る C++ の部品（Open Source Dependencies）は、ビルドに使える [101]。Community は、大企業（PC が 250 台を超えるか、年の売上が 100 万ドルを超える組織）では、オープンソースへの貢献・学術研究・教室での学習に限られる（製品のページの説明）[102]。
 - **取り除き方**: Visual Studio の製品を1つ消すときは、Visual Studio Installer で、その製品の「その他」→「アンインストール」を選ぶ。Installer そのものも消すのは、「インストールされているアプリ」から Visual Studio と Visual Studio Installer を消したとき [104]。`choco uninstall` は、パッケージを Chocolatey から外すだけで、ソフト本体は消さない場合がある（自動のアンインストールが働くとき、またはパッケージに削除用のスクリプトがあるときだけ本体も消す）。Chocolatey そのものの削除は、フォルダの削除と、環境変数（`ChocolateyInstall`・`ChocolateyToolsLocation`・`ChocolateyLastPathUpdate`・`PATH` の項目）の整理で、公式はとても破壊的だと警告する [105]。Chocolatey の 2 つのページは、ページを読む道具の要約を通して得たもので、原文の一字一句は確かめていない。
 
+### 5-9. Claude が作った出力の扱い（段階 1 の絵・コード。2026-12-13 に追加）
+
+段階 1 の顔の SVG とアプリのコードは Claude Code の出力なので、コミット・公開の前に Anthropic の規約を確かめた。
+
+- **権利**: 個人向けの利用規約（Consumer Terms、2025-10-08 発効）の 4 節「Inputs, Outputs, Actions, and Materials」は、規約を守る限り、Outputs についての Anthropic の権利（あれば）をすべて利用者に譲渡すると書く [106]。同じ規約は、API キーとコンソールの利用には商用の規約が適用されると書く。ここでは、Claude Code を claude.ai の個人向けのプランで使う場合の、個人向けの規約を読んだ。API キーで使う場合の商用の規約は読んでいない。
+- **公開・再配布**: 個人向けの規約にも、利用ポリシー（Usage Policy）にも、出力を公開・再配布することそのものを禁じる記述は見つからなかった [106][107]。関係する禁止は次の 4 つ。AI のモデルの開発・学習に使うこと（規約 3 節、ポリシー）、第三者の知的財産の侵害（規約 3 節、ポリシー）、人を欺くこと・出どころを偽ること（規約 3 節、ポリシー）、Anthropic の名前・ロゴ・商標をほかの製品やサービスに結びつけて使うこと（規約 12 節「Use of our brand」）[106][107]。
+- **このプロジェクトへの当てはめ**: 顔の SVG とコードは、リポジトリに含めて公開できると判断した。条件は、ロゴやマスコットに似せないこと、README に非公式のプロジェクトだと書くこと（`CLAUDE.md` の方針と同じ）。自作の素材のライセンス（CC BY 4.0・MIT のどちらを当てるか）は、まだ決めていない。
+- **未確認**: 利用ポリシーのページの発効日は 2026-12-08 と表示されていた。規約の版の履歴は読んでいない。ページは、ページを読む道具を通して読んだ。引用した箇所は原文の短い抜き出しで受け取ったが、ページ全体の一字一句は確かめていない。
+
 ## 出典
 
 | 番号 | ページ名 | URL | 取得日 |
@@ -575,6 +584,8 @@ VRoid Studio と Blender の推定は 2-2 の各節にある（公式以外の�
 | [103] | Electron Releases | https://releases.electronjs.org/ | 2026-12-13 |
 | [104] | Microsoft Learn「Uninstall or remove Visual Studio」 | https://learn.microsoft.com/en-us/visualstudio/install/uninstall-visual-studio | 2026-12-13 |
 | [105] | Chocolatey Docs「Uninstalling Chocolatey」と「Uninstall Command」 | https://docs.chocolatey.org/en-us/choco/uninstallation ・ https://docs.chocolatey.org/en-us/choco/commands/uninstall | 2026-12-13 |
+| [106] | Anthropic「Consumer Terms of Service」（Effective Oct 8, 2025） | https://www.anthropic.com/legal/consumer-terms | 2026-12-13 |
+| [107] | Anthropic「Usage Policy」 | https://www.anthropic.com/legal/aup | 2026-12-13 |
 
 [1] の本文中の節の見出しは、本文の各主張の末尾に括弧で示した。取得は、ページを読む道具（WebFetch）が小さなモデルで要約して返す形で、ページ全体（約 30 万字）を範囲を分けて複数回読んだ。要約を通しているため、細かい条件の書きぶりは原文との差がありうる。
 

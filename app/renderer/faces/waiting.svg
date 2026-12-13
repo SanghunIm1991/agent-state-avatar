@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- 自作の単純な図形だけで描いた顔（外部の画像・フォントは使わない） -->
+<title>判断待ち</title>
+<circle cx="80" cy="80" r="70" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<circle cx="58" cy="76" r="9" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/>
+<circle cx="102" cy="76" r="9" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/>
+<circle cx="60" cy="74" r="4" fill="#4A3B05"/>
+<circle cx="104" cy="74" r="4" fill="#4A3B05"/>
+<ellipse cx="80" cy="108" rx="8" ry="6" fill="#4A3B05"/>
+<!-- 「?」 -->
+<path d="M126 30 Q126 18 138 18 Q150 18 150 29 Q150 36 142 40 Q138 43 138 48" fill="none" stroke="#4A3B05" stroke-width="5" stroke-linecap="round"/>
+<circle cx="138" cy="58" r="3.5" fill="#4A3B05"/>
+</svg>

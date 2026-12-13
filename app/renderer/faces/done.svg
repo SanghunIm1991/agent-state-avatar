@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- 自作の単純な図形だけで描いた顔（外部の画像・フォントは使わない） -->
+<title>完了</title>
+<circle cx="80" cy="80" r="70" fill="#7FD39A" stroke="#2E8B4F" stroke-width="4"/>
+<path d="M44 80 Q58 64 72 80" fill="none" stroke="#1D3B2A" stroke-width="5" stroke-linecap="round"/>
+<path d="M88 80 Q102 64 116 80" fill="none" stroke="#1D3B2A" stroke-width="5" stroke-linecap="round"/>
+<path d="M54 98 Q80 126 106 98" fill="none" stroke="#1D3B2A" stroke-width="5" stroke-linecap="round"/>
+</svg>

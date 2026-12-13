@@ -1,0 +1,32 @@
+# hooks
+
+Claude Code のフックから呼ばれ、状態をファイルに書くスクリプトと、その登録の例です。
+
+## 中身
+
+- `avatar-state.sh`: 引数（`start`・`thinking`・`tool`・`waiting`・`done`・`failed`・`end`）に応じて、状態のフォルダに `<session_id>.json` と `<session_id>.started` を書く。標準入力のうち `session_id`（と、`start` のときの `source`）だけを読む。プロンプトやコマンドの中身は読まず、書かず、出力もしない
+- `settings.local.example.json`: 登録の例。Claude Code は、このファイルを自動では読まない
+- `test/test-avatar-state.sh`: スクリプトのテスト（`bash hooks/test/test-avatar-state.sh`）
+
+## 登録の仕方
+
+1. `settings.local.example.json` の `hooks` の部分を、自分の `.claude/settings.local.json` に写す。clone しただけで動かないよう、共有の `.claude/settings.json` には入れない
+2. 登録するもの
+
+| イベント | 引数 | 意味 |
+| --- | --- | --- |
+| SessionStart | start | 待機 |
+| UserPromptSubmit | thinking | 考え中 |
+| PreToolUse | tool | ツールの実行中 |
+| PostToolUse・PostToolUseFailure | thinking | 考え中に戻る |
+| Notification（matcher `permission_prompt`） | waiting | 判断待ち |
+| Stop | done | 完了 |
+| StopFailure | failed | 失敗 |
+| SessionEnd | end | ファイルを消す |
+
+3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために付ける
+
+## 未確認のこと
+
+- `$CLAUDE_PROJECT_DIR` でこのフォルダの場所を指せるかは未確認。最初の動作確認で確かめる（指せなければ、スクリプトの絶対パスに書き換える）
+- 状態のフォルダは、既定で `/tmp/claude-code-avatar`。アプリ側の既定（Windows では `os.tmpdir()` 配下）と同じ場所になるかは、アプリの起動時のログで確かめる。違う場合は環境変数 `CLAUDE_AVATAR_STATE_DIR` をフックとアプリの両方に同じ値で設定する
