@@ -26,7 +26,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 | StopFailure | failed | 失敗 |
 | SessionEnd | end | ファイルを消す |
 
-3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために、SessionEnd 以外に付ける。SessionEnd は、終了の間際に処理を打ち切られないよう、付けない（終了のあとは、待たせて遅れる動作が無いため）
+3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために付ける
 
 ## 未確認のこと
 
