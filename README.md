@@ -73,6 +73,6 @@ CLAUDE.md             このプロジェクトでの作業の決まり
 ## ライセンス
 
 - **MIT**（[LICENSE](LICENSE)）: `app/` の全部（顔の SVG を含む）、`hooks/` のスクリプトと設定の例（`*.sh`・`*.json`）、`docs/images/*_gen.py`
-- **CC BY 4.0**（[LICENSE-docs](LICENSE-docs)）: `README.md`・`hooks/README.md`・`docs/` 以下の Markdown（`docs/setup/` を含む）、`docs/tool_map.html`、`docs/images/*.svg`（図）
-- 上に挙げていないファイル（`CLAUDE.md`・`.gitignore` などの設定）も MIT です（[LICENSE-docs](LICENSE-docs) の注記と同じ扱い）
+- **CC BY 4.0**（[LICENSE-docs](LICENSE-docs)）: `README.md`・`CLAUDE.md`・`hooks/README.md`・`docs/` 以下の Markdown（`docs/setup/` を含む）、`docs/tool_map.html`、`docs/images/*.svg`（図）
+- 上に挙げていないファイル（`.gitignore`・`.gitattributes`・`.claude/settings.json` の設定ファイル）も MIT です（[LICENSE-docs](LICENSE-docs) の注記と同じ扱い）
 - npm で入れる Electron などの依存は、このリポジトリに含めていません。それぞれのライセンスに従います
