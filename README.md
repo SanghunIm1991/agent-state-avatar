@@ -1,0 +1,78 @@
+# claude-code-avatar
+
+Claude Code の状態（考え中・ツールの実行中・判断待ち・完了など）に合わせて顔が変わる、デスクトップ常駐のアバターを作る個人のプロジェクトです。作ったアバターと、作り方の手順書を公開します。
+
+## 非公式のプロジェクトです
+
+このプロジェクトは、Anthropic が作ったものでも、認めたものでもない、非公式の個人のプロジェクトです。Claude Code は Anthropic の製品です。Anthropic・Claude のロゴや公式のキャラクターは使っていません。顔のデザインはオリジナルです。
+
+## 今の段階
+
+段階 1（状態ごとの静止画の切り替え）の試作です。顔は、次の 6 つの状態で切り替わります。
+
+| 状態 | 意味 |
+| --- | --- |
+| idle | 待機 |
+| thinking | 考え中 |
+| tool | ツールの実行中 |
+| waiting | 判断待ち |
+| done | 完了 |
+| failed | 失敗 |
+
+確かめている OS は Windows です。アプリとフックの自動テストはありますが、実際にウィンドウを開いて顔が変わることの確認は、まだ済んでいません。段階 2 以降（2D の動き・3D・音声・動作）は、これからの発展として考えている段階です（`docs/idea_origin.md`）。
+
+## 安全の方針
+
+- アプリが受け取るのは状態だけです。`hooks/avatar-state.sh` は、フックの入力の全体を受け取りますが、取り出すのは `session_id`（と、開始のときの `source`）だけです。状態のファイルに書くのは、セッションの ID・状態・時刻・再開の印の 4 つで、プロンプトやコマンドの中身は記録も出力もしません
+- clone しただけでスクリプトが動く設定は入れていません。共有の `.claude/settings.json` にフックは登録していません。手順を読んで、自分の `.claude/settings.local.json` に自分で登録します（[hooks/README.md](hooks/README.md)）
+
+## 始め方
+
+前提: Windows の PC に Claude Code が入っていて、使えること。Git for Windows（Git Bash）と Node.js は、1 の手順で準備します。macOS・Linux では確かめていません。
+
+次の順に読み、手順に従います。
+
+1. [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md): Node.js と Electron の準備（Windows）
+2. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）
+
+どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
+
+## フォルダ構成
+
+```text
+app/                  Electron のアプリ
+  main.js, preload.js   Electron の main プロセスと、画面への窓口
+  src/                  設定、状態のファイルの読み取りと、状態の解釈
+  renderer/             画面（faces/ に状態ごとの顔の SVG）
+  test/                 自動テスト
+hooks/                Claude Code のフックから呼ぶスクリプトと登録の例
+  avatar-state.sh       状態をファイルに書くスクリプト
+  settings.local.example.json  登録の例（自動では読まれない）
+  test/                 スクリプトのテスト
+docs/                 文書（下の一覧）
+  setup/                手順書
+  images/               図と、図を作る生成スクリプト
+CLAUDE.md             このプロジェクトでの作業の決まり
+```
+
+## 文書の一覧
+
+| 文書 | 内容 |
+| --- | --- |
+| [docs/idea_origin.md](docs/idea_origin.md) | 元のアイデア（Claude Code の状態に合わせて見た目が変わるアバター） |
+| [docs/tech_selection.md](docs/tech_selection.md) | 技術選定の調査（主に公式ドキュメントの一次情報による。例外は本文に注記） |
+| [docs/tool_guide.md](docs/tool_guide.md) | 技術・ツールの説明と公式サイト |
+| [docs/tool_map.html](docs/tool_map.html) | アバターを作る道具の地図（ブラウザで開く 1 枚のページ） |
+| [docs/architecture_options.md](docs/architecture_options.md) | 全体の構成案（Electron 版と Tauri 版） |
+| [docs/provisional_values.md](docs/provisional_values.md) | 試作で仮に決めた値の一覧 |
+| [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | Node.js と Electron の準備（Windows） |
+| [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 段階 1 の試作を動かす（Windows） |
+| [docs/qa_log.md](docs/qa_log.md) | 判断の記録（QA表） |
+| [hooks/README.md](hooks/README.md) | フックのスクリプトと登録の説明 |
+
+## ライセンス
+
+- **MIT**（[LICENSE](LICENSE)）: `app/` の全部（顔の SVG を含む）、`hooks/` のスクリプトと設定の例（`*.sh`・`*.json`）、`docs/images/*_gen.py`
+- **CC BY 4.0**（[LICENSE-docs](LICENSE-docs)）: `README.md`・`hooks/README.md`・`docs/` 以下の Markdown（`docs/setup/` を含む）、`docs/tool_map.html`、`docs/images/*.svg`（図）
+- 上に挙げていないファイル（`CLAUDE.md`・`.gitignore` などの設定）も MIT です（[LICENSE-docs](LICENSE-docs) の注記と同じ扱い）
+- npm で入れる Electron などの依存は、このリポジトリに含めていません。それぞれのライセンスに従います
