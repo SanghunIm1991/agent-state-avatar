@@ -396,7 +396,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     'https://www.python.org/about/')],
   file:['セッションごとのファイル',T(L4,'dec','決定済み（試作ではファイル）',
     'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 回の起動）ごとに別のファイルにする。',
-    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻・再開の印だけ（開始の印は別のファイル。docs/architecture_options.md の 6）。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。置き場所は、一時フォルダの下の専用のフォルダ（例: /tmp/claude-code-avatar/）。読む方法は、一定の間隔で読む（読む処理は受け口の 1 か所にまとめる）。2026-12-13 に決めた（docs/architecture_options.md の 6）。',
+    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻・再開の印だけ（開始の印は別のファイル。docs/architecture_options.md の 6）。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。置き場所は、一時フォルダの下の専用のフォルダ（例: /tmp/agent-state-avatar/）。読む方法は、一定の間隔で読む（読む処理は受け口の 1 か所にまとめる）。2026-12-13 に決めた（docs/architecture_options.md の 6）。',
     '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読むかを比べ、一定の間隔で読むに決めた（調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
   http:['手元の HTTP',T(L4,'drop','採らなかった（試作では。受け口で差し替えられる）',
     'フックのスクリプトが、同じパソコン内の HTTP の宛先（127.0.0.1）へ状態を送り、アプリが受け取る方法。',

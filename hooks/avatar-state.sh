@@ -6,7 +6,7 @@
 #
 # 読むもの: 標準入力の全体を受け取るが、取り出すのは session_id（と start のときの source）だけ。
 #   プロンプト・ツールの入力・コマンドなどの中身は、書かず・出力しない。
-# 書くもの: 状態のフォルダ（環境変数 CLAUDE_AVATAR_STATE_DIR、無ければ /tmp/claude-code-avatar）に
+# 書くもの: 状態のフォルダ（環境変数 AGENT_AVATAR_STATE_DIR、無ければ /tmp/agent-state-avatar）に
 #   <session_id>.json    ... 状態を 1 行の JSON で（一時ファイルに書いてから mv で置き換える）
 #   <session_id>.started ... 開始の印（UNIX 秒。無いときだけ作る）
 #   end のときは、この 2 つだけを消す。
@@ -32,7 +32,7 @@ main() {
     | sed 's/^"session_id"[[:space:]]*:[[:space:]]*"\(.*\)"$/\1/')
   printf '%s' "$id" | grep -Eq '^[A-Za-z0-9_-]{1,128}$' || return 0
 
-  dir="${CLAUDE_AVATAR_STATE_DIR:-/tmp/claude-code-avatar}"
+  dir="${AGENT_AVATAR_STATE_DIR:-/tmp/agent-state-avatar}"
 
   if [ "$state" = end ]; then
     [ -d "$dir" ] || return 0

@@ -7,8 +7,8 @@ SCRIPT="$HERE/../avatar-state.sh"
 TMP="$(mktemp -d)"
 [ -n "$TMP" ] && [ -d "$TMP" ] || { echo "mktemp に失敗"; exit 1; }
 trap 'rm -rf "$TMP"' EXIT
-export CLAUDE_AVATAR_STATE_DIR="$TMP/state"
-D="$CLAUDE_AVATAR_STATE_DIR"
+export AGENT_AVATAR_STATE_DIR="$TMP/state"
+D="$AGENT_AVATAR_STATE_DIR"
 PASS=0; FAIL=0
 
 check() { # 説明 と 条件の終了コード

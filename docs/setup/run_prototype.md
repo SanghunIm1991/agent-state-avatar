@@ -2,7 +2,7 @@
 
 > 位置づけ: 前の章「[Node.js と Electron の準備（Windows）](nodejs_electron.md)」の続きの、試作の段階 1（状態ごとの静止画の切り替え）を動かす章の下書きです。clone したリポジトリのアプリを起動し、Claude Code のフックを登録して、Claude Code の状態に合わせて顔が変わることを確かめます。各部分の仕組みの解説は、後の章で扱います（作成中）。のちに教科書の本文へ統合します。
 >
-> 期待する結果の出どころ: 2-2 節のテストの表示は 2026-12-13 に、2-3 節のテストの表示は 2026-12-20 に、Windows で実行して確かめた表示です。3〜6 節は、2026-12-20 に Windows の実機（Claude Code 2.1.353）で、アプリの起動と操作（3 節）、フォルダの照合（4 節）、前からの設定にフックを足すコマンド（5-3 節）、`/hooks` の一覧（5-4 節）、起動し直したセッションの行がメニューに出ること（6-1 節。頼みごとを送って完了したあとに見た）、待機・考え中・ツールの実行中・判断待ち・完了の顔（6-2・6-3 節）、完了のあと何もしないと待機へ戻ること（6-2 節）、考え中（青）からの中断で待機に戻ること（6-4 節）、状態のファイルの項目（6-5 節）、`/exit` でメニューが「セッションはありません」に戻ること（6-6 節）を確かめました。設定のファイルが無いときに例を写す手順（5-3 節）、起動した直後、何も送らないうちに行が出ること（6-1 節）、承認を拒否したときの顔（6-3 節）、ツールの実行中（紫）からの中断（6-4 節）、複数のセッション（6-7 節）は、コードと公式の文書からの想定で、まだ確かめていません。実機の表示が違うときは、実機を優先してください。
+> 期待する結果の出どころ: 2-2 節のテストの表示は 2026-12-13 に、2-3 節のテストの表示は 2026-12-20 に、Windows で実行して確かめた表示です。3〜6 節は、2026-12-20 に Windows の実機（Claude Code 2.1.353）で、アプリの起動と操作（3 節）、フォルダの照合（4 節）、前からの設定にフックを足すコマンド（5-3 節）、`/hooks` の一覧（5-4 節）、起動し直したセッションの行がメニューに出ること（6-1 節。頼みごとを送って完了したあとに見た）、待機・考え中・ツールの実行中・判断待ち・完了の顔（6-2・6-3 節）、完了のあと何もしないと待機へ戻ること（6-2 節）、考え中（青）からの中断で待機に戻ること（6-4 節）、状態のファイルの項目（6-5 節）、`/exit` でメニューが「セッションはありません」に戻ること（6-6 節）を確かめました。設定のファイルが無いときに例を写す手順（5-3 節）、起動した直後、何も送らないうちに行が出ること（6-1 節）、承認を拒否したときの顔（6-3 節）、ツールの実行中（紫）からの中断（6-4 節）、複数のセッション（6-7 節）は、コードと公式の文書からの想定で、まだ確かめていません。アプリ・状態のフォルダ・環境変数の名前は、実機で確かめたあとに今のものへ変えました。変えたあとの実機での動作は、まだ確かめていません。実機の表示が違うときは、実機を優先してください。
 
 前提: 前の章の 1 節（Git for Windows）と 2 節（Node.js 26）を終えていること。Claude Code が入っていて、このリポジトリのフォルダで起動できること。前の章の 3〜6 節（プロジェクトを一から作る流れ）は、この章では要りません。clone したリポジトリには、作り終えた `app/` が入っているためです。
 
@@ -93,7 +93,7 @@ npm test
 
 ### 2-3. フックのテスト
 
-Git Bash の端末を開き、clone したフォルダに移動して、フックのテストを実行します。Git Bash では、`D:\work\claude-code-avatar` のような Windows のパスを `/d/work/claude-code-avatar` の形で書きます（Git Bash の書き方。この章の出典には書かれていません）。
+Git Bash の端末を開き、clone したフォルダに移動して、フックのテストを実行します。Git Bash では、`D:\work\agent-state-avatar` のような Windows のパスを `/d/work/agent-state-avatar` の形で書きます（Git Bash の書き方。この章の出典には書かれていません）。
 
 ```bash
 cd <clone した場所>
@@ -125,10 +125,10 @@ npm run start
 
 **期待する結果**
 
-端末に、アプリが読む状態のフォルダが表示されます。既定は、ユーザーの一時フォルダ（下の表示の `<一時フォルダ>`。Node.js が一時フォルダとして返す場所）の下の `claude-code-avatar` です。
+端末に、アプリが読む状態のフォルダが表示されます。既定は、ユーザーの一時フォルダ（下の表示の `<一時フォルダ>`。Node.js が一時フォルダとして返す場所）の下の `agent-state-avatar` です。
 
 ```text
-[avatar] 状態のフォルダ: <一時フォルダ>\claude-code-avatar
+[avatar] 状態のフォルダ: <一時フォルダ>\agent-state-avatar
 ```
 
 あわせて、メインのディスプレイ（Windows の設定で「メイン ディスプレイ」にした画面）の右下に、灰色がかった青の丸い顔（待機の顔）が出ます。顔のウィンドウには枠もタスクバーのボタンも無く、ほかのウィンドウより常に手前に表示されます。アプリが動いている間、端末はプロンプトに戻りません。
@@ -155,10 +155,10 @@ npm run start
 
 ## 4. 状態のフォルダが同じかを確かめる
 
-フックのスクリプトは、Git Bash の `/tmp/claude-code-avatar` に状態を書きます。アプリは、Node.js が返す一時フォルダ（`os.tmpdir()`）の下の `claude-code-avatar` を読みます。この 2 つは、ふつうは同じ Windows のフォルダを指しますが、そうなると保証する記述は見つかっていません。そこで、Git Bash で `/tmp/claude-code-avatar` が Windows のどのフォルダに当たるかを表示させ、3 節で控えたパスと比べます。`cygpath -w` は、Git Bash のパスを Windows のパスに直して表示するコマンドです。
+フックのスクリプトは、Git Bash の `/tmp/agent-state-avatar` に状態を書きます。アプリは、Node.js が返す一時フォルダ（`os.tmpdir()`）の下の `agent-state-avatar` を読みます。この 2 つは、ふつうは同じ Windows のフォルダを指しますが、そうなると保証する記述は見つかっていません。そこで、Git Bash で `/tmp/agent-state-avatar` が Windows のどのフォルダに当たるかを表示させ、3 節で控えたパスと比べます。`cygpath -w` は、Git Bash のパスを Windows のパスに直して表示するコマンドです。
 
 ```bash
-cygpath -w /tmp/claude-code-avatar
+cygpath -w /tmp/agent-state-avatar
 ```
 
 **期待する結果**
@@ -166,17 +166,17 @@ cygpath -w /tmp/claude-code-avatar
 Windows の形のパスが 1 行表示されます（3 節の表示と同じ形を想定しています。`<一時フォルダ>` の部分は、実際のフォルダのパスで表示されます）。
 
 ```text
-<一時フォルダ>\claude-code-avatar
+<一時フォルダ>\agent-state-avatar
 ```
 
 読み方: 3 節で控えたパスと同じなら、フックが書いたファイルをアプリが読めます。5 節へ進みます。片方に `~1` のような短い名前が含まれて文字が違うときは、6-1 でセッションが出るかで判断して構いません。
 
-違ったときは、両方に同じフォルダを教えます。フックとアプリは、どちらも環境変数 `CLAUDE_AVATAR_STATE_DIR` があれば、既定の代わりにそのフォルダを使います。
+違ったときは、両方に同じフォルダを教えます。フックとアプリは、どちらも環境変数 `AGENT_AVATAR_STATE_DIR` があれば、既定の代わりにそのフォルダを使います。
 
-- アプリの側: `npm run start` の前に、同じ PowerShell で `$env:CLAUDE_AVATAR_STATE_DIR = '<フォルダ>'` を実行します（その PowerShell のウィンドウの中だけで効きます）
-- フックの側: Claude Code を起動する PowerShell で、`claude` を打つ前に、同じ `$env:CLAUDE_AVATAR_STATE_DIR = '<フォルダ>'` を実行します。フックは、その Claude Code から環境変数を受け継ぎます。値は、アプリの側と同じ Windows の形のパスにします（Git Bash のスクリプトが Windows の形のパスで書けるかは、この章では確かめていません）
+- アプリの側: `npm run start` の前に、同じ PowerShell で `$env:AGENT_AVATAR_STATE_DIR = '<フォルダ>'` を実行します（その PowerShell のウィンドウの中だけで効きます）
+- フックの側: Claude Code を起動する PowerShell で、`claude` を打つ前に、同じ `$env:AGENT_AVATAR_STATE_DIR = '<フォルダ>'` を実行します。フックは、その Claude Code から環境変数を受け継ぎます。値は、アプリの側と同じ Windows の形のパスにします（Git Bash のスクリプトが Windows の形のパスで書けるかは、この章では確かめていません）
 
-`CLAUDE_AVATAR_STATE_DIR` には、このアバター専用の新しいフォルダを指してください。ホームや作業フォルダのような、ほかのファイルがあるフォルダは指さないでください。アプリは、古くなった状態のファイルをこのフォルダから消すためです（消すのは、状態のファイルの名前の形をしていて、中身も状態のファイルとして読めたものだけです）。なお、違ったときのこの対処は、この章では確かめていません。
+`AGENT_AVATAR_STATE_DIR` には、このアバター専用の新しいフォルダを指してください。ホームや作業フォルダのような、ほかのファイルがあるフォルダは指さないでください。アプリは、古くなった状態のファイルをこのフォルダから消すためです（消すのは、状態のファイルの名前の形をしていて、中身も状態のファイルとして読めたものだけです）。なお、違ったときのこの対処は、この章では確かめていません。
 
 ## 5. フックを登録する
 
@@ -245,10 +245,10 @@ Copy-Item hooks\settings.local.example.json .claude\settings.local.json
 
 **`True` のとき**は、前からの設定（許可の一覧など）が入っているので、上書きしません。先にリポジトリの外へバックアップを取ります。リポジトリの中にバックアップを置くと、`.gitignore` で除外されていないので、誤ってコミットするおそれがあります。
 
-先に `Test-Path $HOME\claude-code-avatar.settings.local.json.bak` を実行し、`True` なら、前のバックアップを別の名前に変えてから取ります。
+先に `Test-Path $HOME\agent-state-avatar.settings.local.json.bak` を実行し、`True` なら、前のバックアップを別の名前に変えてから取ります。
 
 ```powershell
-Copy-Item .claude\settings.local.json $HOME\claude-code-avatar.settings.local.json.bak
+Copy-Item .claude\settings.local.json $HOME\agent-state-avatar.settings.local.json.bak
 ```
 
 そのあと、clone したフォルダで、次の 4 行を 1 行ずつ順に実行します。前からの設定と例のファイルを読み、前からの設定に例の `hooks` の欄を足して、書き戻します。
@@ -373,14 +373,14 @@ local/ に hello.txt というファイルを作ってください
 
 ### 6-5. 状態のファイルを読む
 
-フックが書いたファイルを、自分の目で確かめます。Git Bash で、状態のフォルダの中身を表示します（4 節で `CLAUDE_AVATAR_STATE_DIR` を設定したときは、そのフォルダを指します）。
+フックが書いたファイルを、自分の目で確かめます。Git Bash で、状態のフォルダの中身を表示します（4 節で `AGENT_AVATAR_STATE_DIR` を設定したときは、そのフォルダを指します）。
 
 ```bash
-ls -a /tmp/claude-code-avatar
+ls -a /tmp/agent-state-avatar
 ```
 
 ```bash
-cat /tmp/claude-code-avatar/*.json
+cat /tmp/agent-state-avatar/*.json
 ```
 
 **期待する結果**
@@ -401,7 +401,7 @@ Claude Code で `/exit` と打って終えます。
 
 SessionEnd のフックが、そのセッションの 2 つのファイルを消します。右クリックのメニューは「セッションはありません」に戻り、顔は待機になります。
 
-読み方: `ls -a /tmp/claude-code-avatar` で、そのセッションのファイルが無くなったことも確かめられます。ファイルが残ったとき（Claude Code が強制終了したときなど）も、アプリが 12 時間後に片付けます（12 時間は試作の仮の値です）。（終了の間際の非同期のフックが毎回最後まで動くかは、確かめていません）
+読み方: `ls -a /tmp/agent-state-avatar` で、そのセッションのファイルが無くなったことも確かめられます。ファイルが残ったとき（Claude Code が強制終了したときなど）も、アプリが 12 時間後に片付けます（12 時間は試作の仮の値です）。（終了の間際の非同期のフックが毎回最後まで動くかは、確かめていません）
 
 終了のあとに、セッションの行がもう一度一瞬だけ出て、顔が青（考え中）などに変わることがあります。このフォルダで、Claude Code を自動で呼び出す別の処理（自分で足したフックやスクリプトからの `claude -p` など）が動いたときの表示です。アバターは、人が操作するセッションと自動で動くセッションを区別しません。その処理が終わって SessionEnd のフックが動けば、行は消えます。残ったときは、上と同じく 12 時間後にアプリが片付けます。
 
@@ -414,7 +414,7 @@ Claude Code を、このフォルダで 2 つ起動すると、右クリック�
 試作を使わなくなったら、フックを外します。
 
 - 5-3 で例のファイルを写した（`False` だった）とき: `.claude\settings.local.json` を消します
-- 5-3 で足した（`True` だった）とき: `.claude\settings.local.json` から、足した `avatar-state.sh` の項目を消すか、バックアップ（`$HOME\claude-code-avatar.settings.local.json.bak`）で元に戻します。元に戻すときは `Copy-Item $HOME\claude-code-avatar.settings.local.json.bak .claude\settings.local.json` を実行します
+- 5-3 で足した（`True` だった）とき: `.claude\settings.local.json` から、足した `avatar-state.sh` の項目を消すか、バックアップ（`$HOME\agent-state-avatar.settings.local.json.bak`）で元に戻します。元に戻すときは `Copy-Item $HOME\agent-state-avatar.settings.local.json.bak .claude\settings.local.json` を実行します
 
 消す・戻す前に、ファイルを開いて、フックのほかに残したい項目（試している間に増えた許可など）が無いかを確かめます。
 
@@ -424,7 +424,7 @@ Claude Code を、このフォルダで 2 つ起動すると、右クリック�
 
 - **6-1 でメニューが「セッションはありません」のまま**: 次の順に確かめます。
   1. `/hooks` の一覧に `avatar-state.sh` が無い: 5-3 の JSON の確かめをもう一度行い、Claude Code を起動し直します。Claude Code を、clone したフォルダではない場所で起動していないかも確かめます
-  2. 一覧にはあるのに、6-5 の `ls -a` でファイルが無い: `$CLAUDE_PROJECT_DIR` がスクリプトの場所を指せていないおそれがあります。`.claude\settings.local.json` の各コマンドの `$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh` を、Git Bash の形の絶対パス（例: `/d/work/claude-code-avatar/hooks/avatar-state.sh`）に書き換えて試します。公式のガイドは、フックの動きを調べるためにデバッグの記録を残す方法も案内しています [2]（「Check what a hook did」の節）
+  2. 一覧にはあるのに、6-5 の `ls -a` でファイルが無い: `$CLAUDE_PROJECT_DIR` がスクリプトの場所を指せていないおそれがあります。`.claude\settings.local.json` の各コマンドの `$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh` を、Git Bash の形の絶対パス（例: `/d/work/agent-state-avatar/hooks/avatar-state.sh`）に書き換えて試します。公式のガイドは、フックの動きを調べるためにデバッグの記録を残す方法も案内しています [2]（「Check what a hook did」の節）
   3. ファイルはあるのに顔が変わらない: フックとアプリが別のフォルダを見ています。4 節に戻ります
 - **PowerShell で `bash hooks/test/test-avatar-state.sh` が失敗する**: PowerShell の `bash` は、WSL の bash のことがあります。Git Bash の端末で実行します
 - **顔が見えない**: 画面が複数あるときは、メインのディスプレイの右下に出ます。保存した位置が画面の外になったときは、既定の位置に戻ります

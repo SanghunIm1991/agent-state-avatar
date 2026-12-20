@@ -1,4 +1,4 @@
-# claude-code-avatar
+# agent-state-avatar
 
 Claude Code の状態（考え中・ツールの実行中・判断待ち・完了など）に合わせて見た目が変わる、オリジナルのアバターを作るプロジェクト。元のアイデアは `docs/idea_origin.md`、判断の記録は `docs/qa_log.md`（`qa-log` スキルの書式）。再開の起点は QA表の末尾の数行（行が長いので `tail -n 5 docs/qa_log.md | cut -c1-600` で読む）。
 

@@ -74,7 +74,7 @@ BH = 40                  # 本流の箱の高さ
 GAP = 30                 # 層の間（矢印の長さ）
 FP = 10                  # 層をまとめる枠の内側の余白
 
-text(LX, 30, "ツールの層と候補の構成図（claude-code-avatar）", size=18, bold=True)
+text(LX, 30, "ツールの層と候補の構成図（agent-state-avatar）", size=18, bold=True)
 
 
 def layer_label(y_top, lines, sub=None):
