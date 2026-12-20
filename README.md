@@ -33,7 +33,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 次の順に読み、手順に従います。
 
 1. [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) の 1・2 節: Git for Windows の確認と、Node.js の導入（Windows）。3〜6 節は、アプリを一から作る流れの説明です。clone したフォルダでは行わないでください
-2. このリポジトリを clone します（`git clone <このリポジトリの URL>`）
+2. このリポジトリを clone します。GitHub のこのリポジトリのページで「Code」ボタンを押すと出る URL をコピーし、`git clone <コピーした URL>` を実行します
 3. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）
 
 手順書は、どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
