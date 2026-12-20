@@ -31,5 +31,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 
 ## 環境によって違いうること
 
-- `$CLAUDE_PROJECT_DIR` でこのフォルダの場所を指せることは、2026-12-20 に Windows の実機（Claude Code 2.1.353）で確かめた（指せない環境では、スクリプトの絶対パスに書き換える）
-- 状態のフォルダは、既定で `/tmp/agent-state-avatar`。アプリ側の既定（Windows では `os.tmpdir()` 配下）と同じ場所になることは、同じ実機で確かめた。ほかの環境では、アプリの起動時のログで確かめる。確かめ方は、アプリの起動時のログの `[avatar] 状態のフォルダ: …` と、Git Bash で `cygpath -w /tmp/agent-state-avatar` を実行した出力が同じフォルダかを比べる。違えば、環境変数 `AGENT_AVATAR_STATE_DIR` をフックとアプリの両方に同じ値で設定する。`AGENT_AVATAR_STATE_DIR` には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため
+実機で確かめた範囲は、[docs/setup/run_prototype.md](../docs/setup/run_prototype.md) の冒頭にまとめている。
+
+- `$CLAUDE_PROJECT_DIR` でこのフォルダの場所を指せない環境では、スクリプトの絶対パスに書き換える
+- 状態のフォルダは、既定で `/tmp/agent-state-avatar`。アプリ側の既定（Windows では `os.tmpdir()` 配下）と同じ場所になる想定だが、環境によって違いうる。確かめ方は、アプリの起動時のログの `[avatar] 状態のフォルダ: …` と、Git Bash で `cygpath -w /tmp/agent-state-avatar` を実行した出力が同じフォルダかを比べる。違えば、環境変数 `AGENT_AVATAR_STATE_DIR` をフックとアプリの両方に同じ値で設定する。`AGENT_AVATAR_STATE_DIR` には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため

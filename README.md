@@ -19,7 +19,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 | done | 完了 |
 | failed | 失敗 |
 
-確かめている OS は Windows です。アプリとフックの自動テストがあり、2026-12-20 に Windows の実機で、待機・考え中・ツールの実行中・判断待ち・完了の顔に変わることと、セッションを終えるとメニューからその行が消えることを確かめました。失敗の顔と、複数のセッションでの表示などは、まだ確かめていません（`docs/setup/run_prototype.md` の冒頭）。段階 2 以降（2D の動き・3D・音声・動作）は、これからの発展として考えている段階です（`docs/idea_origin.md`）。
+確かめている OS は Windows だけです。アプリとフックには自動テストがあります。実機で確かめた範囲と、まだ確かめていないことは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の冒頭にまとめています。段階 2 以降（2D の動き・3D・音声・動作）は、これからの発展として考えている段階です（`docs/idea_origin.md`）。
 
 ## 安全の方針
 
@@ -32,10 +32,11 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 次の順に読み、手順に従います。
 
-1. [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md): Node.js と Electron の準備（Windows）
-2. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）
+1. [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) の 1・2 節: Git for Windows の確認と、Node.js の導入（Windows）。3〜6 節は、アプリを一から作る流れの説明です。clone したフォルダでは行わないでください
+2. このリポジトリを clone します（`git clone <このリポジトリの URL>`）
+3. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）
 
-どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
+手順書は、どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
 
 ## 使う人が触れるもの・触れなくてよいもの
 
@@ -45,7 +46,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 | もの | 使い方 |
 | --- | --- |
-| [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | 読む。Node.js と Electron の準備（Windows） |
+| [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | 1・2 節を読む。Git for Windows の確認と、Node.js の導入（Windows） |
 | [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 読む。起動・フックの登録・動作の確認・外し方（Windows） |
 | [hooks/README.md](hooks/README.md) | 読む。フックのスクリプトと登録の説明 |
 | `hooks/settings.local.example.json` | 写す。フックの登録の例（自動では読まれない） |
@@ -54,7 +55,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 次の 2 つは、使う人が変える必要はありませんが、このフォルダで Claude Code を使うと読み込まれ、Claude の動きに影響します。先に中身を読んでください。
 
-- `.claude/settings.json`: 履歴の書き換えなどの git の操作を、Claude に拒否させる設定
+- `.claude/settings.json`: 履歴の書き換え・ブランチやファイルの消去などの git の操作と、リモートの URL の表示を、Claude に拒否させる設定
 - `CLAUDE.md`: このプロジェクトを開発するときの、Claude への決まり
 
 ### 研究用（使うだけなら、読む必要も変える必要もない）
@@ -85,7 +86,7 @@ hooks/                [使う人向け] Claude Code のフックから呼ぶス�
   test/                 スクリプトのテスト
 docs/
   setup/              [使う人向け] 手順書
-  images/               図と、図を作る生成スクリプト
+  images/               図と、図を作る生成スクリプト（手順書の図と、研究用の図）
   そのほかの文書        [研究用] 調査・構成案・判断の記録
 .claude/settings.json [開発用] Claude に拒否させる git の操作
 CLAUDE.md             [開発用] このプロジェクトでの作業の決まり
