@@ -7,7 +7,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 ## 主な文書
 
 - 使う人の入口: `README.md` の「始め方」。起動とフックの登録は `docs/setup/run_prototype.md`
-- 決めたことと構成: `docs/architecture_options.md` の 2 節と 6 節
+- 決めたことと構成: `docs/architecture_options.md` の冒頭と 1・2・6 節
 - 判断の経緯: `docs/qa_log.md`（1 行が長い。書いた行は書き換えず、末尾に足す）
 
 ## 公開するリポジトリとして守ること

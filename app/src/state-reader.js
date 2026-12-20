@@ -46,7 +46,8 @@ function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot,
         // 読む間に消えた
       }
     }
-    // 消すのは、中身も確かめて、このアプリのファイルと分かったものだけ
+    // 消すのは、古いもののうち、中身も確かめて、このアプリのファイルと分かったもの。
+    // 書き込みの途中で残った一時ファイルは、決まった形の名前だけで判断する
     const stale = new Set();
     for (const name of logic.findStale(files, nowMs, staleMs)) {
       let ok = false;
