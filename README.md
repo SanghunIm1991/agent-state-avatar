@@ -37,25 +37,29 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
 
-## フォルダ構成
+## 使う人が触れるもの・触れなくてよいもの
 
-```text
-app/                  Electron のアプリ
-  main.js, preload.js   Electron の main プロセスと、画面への窓口
-  src/                  設定、状態のファイルの読み取りと、状態の解釈
-  renderer/             画面（faces/ に状態ごとの顔の SVG）
-  test/                 自動テスト
-hooks/                Claude Code のフックから呼ぶスクリプトと登録の例
-  avatar-state.sh       状態をファイルに書くスクリプト
-  settings.local.example.json  登録の例（自動では読まれない）
-  test/                 スクリプトのテスト
-docs/                 文書（下の一覧）
-  setup/                手順書
-  images/               図と、図を作る生成スクリプト
-CLAUDE.md             このプロジェクトでの作業の決まり
-```
+このリポジトリには、アプリを使うためのものと、作る過程の研究の記録が、一緒に入っています。使うだけなら、次の「使う人向け」だけで足ります。
 
-## 文書の一覧
+### 使う人向け
+
+| もの | 使い方 |
+| --- | --- |
+| [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | 読む。Node.js と Electron の準備（Windows） |
+| [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 読む。起動・フックの登録・動作の確認・外し方（Windows） |
+| [hooks/README.md](hooks/README.md) | 読む。フックのスクリプトと登録の説明 |
+| `hooks/settings.local.example.json` | 写す。フックの登録の例（自動では読まれない） |
+| `.claude/settings.local.json` | 自分で作る・変える。手順に従ってフックを登録する、自分だけの設定（リポジトリには入っていない） |
+| `app/`・`hooks/avatar-state.sh` | 動かす。中身を変える必要はない（登録の前に、`avatar-state.sh` の中身を読むことを勧めます） |
+
+次の 2 つは、使う人が変える必要はありませんが、このフォルダで Claude Code を使うと読み込まれ、Claude の動きに影響します。先に中身を読んでください。
+
+- `.claude/settings.json`: 履歴の書き換えなどの git の操作を、Claude に拒否させる設定
+- `CLAUDE.md`: このプロジェクトを開発するときの、Claude への決まり
+
+### 研究用（使うだけなら、読む必要も変える必要もない）
+
+技術を選んだ経緯や判断の記録です。作り方や、決めた理由を知りたい人のために公開しています。
 
 | 文書 | 内容 |
 | --- | --- |
@@ -63,12 +67,29 @@ CLAUDE.md             このプロジェクトでの作業の決まり
 | [docs/tech_selection.md](docs/tech_selection.md) | 技術選定の調査（主に公式ドキュメントの一次情報による。例外は本文に注記） |
 | [docs/tool_guide.md](docs/tool_guide.md) | 技術・ツールの説明と公式サイト |
 | [docs/tool_map.html](docs/tool_map.html) | アバターを作る道具の地図（ブラウザで開く 1 枚のページ） |
-| [docs/architecture_options.md](docs/architecture_options.md) | 全体の構成案（Electron 版と Tauri 版） |
+| [docs/architecture_options.md](docs/architecture_options.md) | 全体の構成案（Electron 版と Tauri 版）と、決めたこと |
 | [docs/provisional_values.md](docs/provisional_values.md) | 試作で仮に決めた値の一覧 |
-| [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | Node.js と Electron の準備（Windows） |
-| [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 段階 1 の試作を動かす（Windows） |
 | [docs/qa_log.md](docs/qa_log.md) | 判断の記録（QA表） |
-| [hooks/README.md](hooks/README.md) | フックのスクリプトと登録の説明 |
+
+## フォルダ構成
+
+```text
+app/                  [使う人向け] Electron のアプリ
+  main.js, preload.js   Electron の main プロセスと、画面への窓口
+  src/                  設定、状態のファイルの読み取りと、状態の解釈
+  renderer/             画面（faces/ に状態ごとの顔の SVG）
+  test/                 自動テスト
+hooks/                [使う人向け] Claude Code のフックから呼ぶスクリプトと登録の例
+  avatar-state.sh       状態をファイルに書くスクリプト
+  settings.local.example.json  登録の例（自動では読まれない）
+  test/                 スクリプトのテスト
+docs/
+  setup/              [使う人向け] 手順書
+  images/               図と、図を作る生成スクリプト
+  そのほかの文書        [研究用] 調査・構成案・判断の記録
+.claude/settings.json [開発用] Claude に拒否させる git の操作
+CLAUDE.md             [開発用] このプロジェクトでの作業の決まり
+```
 
 ## ライセンス
 
