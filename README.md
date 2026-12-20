@@ -40,24 +40,38 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 ### 動かなくなったとき: 動作を確かめた版に戻す
 
-`main` は開発中の版で、改良の途中で一時的に動かないことがあります。動作を確かめた版には、タグ（`v0.1.0` のような名前）を付けています。clone したフォルダで、PowerShell から次を実行し、タグの一覧を見ます。
+`main` は開発中の版で、改良の途中で一時的に動かないことがあります。動作を確かめた版には、タグ（`v0.1.0` のような名前）を付けます。確かめた範囲は、その版の [docs/setup/run_prototype.md](docs/setup/run_prototype.md) の冒頭に書いています。次の手順で、その版に切り替えられます。
+
+1. アプリを、右クリックのメニューの「終了」で閉じます
+2. clone したフォルダで、PowerShell から次を実行し、タグの一覧を見ます。上にあるものほど新しい版です。何も表示されないときは、まだタグを付けた版がありません
+
+   ```powershell
+   git fetch --tags
+   git tag --sort=-creatordate
+   ```
+
+3. 一覧から選んだ版に切り替えて、依存を入れ直し、アプリを起動します
+
+   ```powershell
+   git switch --detach <タグの名前>
+   cd app
+   npm ci
+   npm run start
+   ```
+
+最新の版に戻すときは、アプリを閉じ、clone したフォルダで次を実行します。
 
 ```powershell
-git fetch --tags
-git tag
-```
-
-一覧から新しいものを選び、その版に切り替えて、依存を入れ直します。
-
-```powershell
-git switch --detach <タグの名前>
+git switch main
+git pull
 cd app
 npm ci
+npm run start
 ```
 
-- 最新の版に戻すときは、clone したフォルダで `git switch main` を実行し、`app` でもう一度 `npm ci` を実行します
+- リポジトリのファイルを自分で変えていると、`git switch` が「Your local changes ...」というエラーで止まることがあります。残したい変更は、そのファイルを別の場所に写しておきます。そのあと `git restore <ファイルの名前>` を実行すると、変更が消えて元に戻り、切り替えられるようになります
 - フックの登録（`.claude/settings.local.json`）は、版を切り替えてもそのまま残ります。登録の例（`hooks/settings.local.example.json`）の中身が版によって違うときは、切り替えた版の例に合わせて登録し直してください
-- タグは最新の 2 つを残し、それより古いものは消します
+- タグは最新の 2 つを残し、それより古いものは消します。以前に取得したタグは、手元の一覧に残ることがあります
 
 ## 使う人が触れるもの・触れなくてよいもの
 
