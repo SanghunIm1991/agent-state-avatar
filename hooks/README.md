@@ -4,7 +4,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 
 ## 中身
 
-- `avatar-state.sh`: 引数（`start`・`thinking`・`tool`・`waiting`・`done`・`failed`・`end`）に応じて、状態のフォルダに `<session_id>.json` と `<session_id>.started` を書く。標準入力の全体を受け取るが、取り出すのは `session_id`（と、`start` のときの `source`）だけ。プロンプトやコマンドの中身は書かず、出力もしない
+- `avatar-state.sh`: 引数（`start`・`thinking`・`tool`・`waiting`・`done`・`failed`・`interrupted`・`end`）に応じて、状態のフォルダに `<session_id>.json` と `<session_id>.started` を書く。標準入力の全体を受け取るが、取り出すのは `session_id`（と、`start` のときの `source`）だけ。プロンプトやコマンドの中身は書かず、出力もしない
 - `settings.local.example.json`: 登録の例。Claude Code は、このファイルを自動では読まない
 - `test/test-avatar-state.sh`: スクリプトのテスト（`bash hooks/test/test-avatar-state.sh`）
 
@@ -24,11 +24,12 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 | Notification（matcher `permission_prompt`） | waiting | 判断待ち |
 | Stop | done | 完了 |
 | StopFailure | failed | 失敗 |
+| Interrupt | interrupted | 中断（Esc など）したら待機に戻る（Claude Code 2.1.335 以降） |
 | SessionEnd | end | ファイルを消す |
 
-3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために付ける
+3. `"async": true` は、フックの完了を待たずに Claude Code が先へ進む指定。アバターの更新が Claude Code の動作を遅らせないようにするために付ける。`Interrupt` では無視されるので付けない
 
-## 未確認のこと
+## 環境によって違いうること
 
-- `$CLAUDE_PROJECT_DIR` でこのフォルダの場所を指せるかは未確認。最初の動作確認で確かめる（指せなければ、スクリプトの絶対パスに書き換える）
-- 状態のフォルダは、既定で `/tmp/claude-code-avatar`。アプリ側の既定（Windows では `os.tmpdir()` 配下）と同じ場所になるかは、アプリの起動時のログで確かめる。確かめ方は、アプリの起動時のログの `[avatar] 状態のフォルダ: …` と、Git Bash で `cygpath -w /tmp/claude-code-avatar` を実行した出力が同じフォルダかを比べる。違えば、環境変数 `CLAUDE_AVATAR_STATE_DIR` をフックとアプリの両方に同じ値で設定する。`CLAUDE_AVATAR_STATE_DIR` には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため
+- `$CLAUDE_PROJECT_DIR` でこのフォルダの場所を指せることは、2026-12-20 に Windows の実機（Claude Code 2.1.353）で確かめた（指せない環境では、スクリプトの絶対パスに書き換える）
+- 状態のフォルダは、既定で `/tmp/claude-code-avatar`。アプリ側の既定（Windows では `os.tmpdir()` 配下）と同じ場所になることは、同じ実機で確かめた。ほかの環境では、アプリの起動時のログで確かめる。確かめ方は、アプリの起動時のログの `[avatar] 状態のフォルダ: …` と、Git Bash で `cygpath -w /tmp/claude-code-avatar` を実行した出力が同じフォルダかを比べる。違えば、環境変数 `CLAUDE_AVATAR_STATE_DIR` をフックとアプリの両方に同じ値で設定する。`CLAUDE_AVATAR_STATE_DIR` には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため

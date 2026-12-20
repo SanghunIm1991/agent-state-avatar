@@ -72,7 +72,7 @@
 
 `Notification` の `notification_type` の値（公式の一覧）[1]（Notification）:
 
-- `permission_prompt`: ツールの使用などの承認待ち（待ちが約 6 秒続いたとき）
+- `permission_prompt`: ツールの使用などの承認待ち（待ちが約 6 秒続いたとき。端末では、キーを打つたびに待ち時間を数え直す。2026-12-20 に公式の文書で確認）
 - `idle_prompt`: Claude が終わって約 60 秒たち、ユーザーが何も打っていない（バックグラウンドのエージェントが動いていないことも条件）
 - `auth_success` / `auth_storage_failure`: 認証の完了／認証情報を保存できなかった
 - `elicitation_dialog` / `elicitation_url_dialog` / `elicitation_complete` / `elicitation_response`: MCP の入力要求まわり
@@ -106,7 +106,7 @@
 - **コマンドの書き方**: `command` に実行するコマンドを書く。`args` を付けると、シェルを通さずその実行ファイルを直接起動する（`shell` は無視される）[1]（Command hook fields）。`shell` は `"bash"`（Windows では Git Bash）か `"powershell"`。省略時は `bash`、Windows で Git Bash が無ければ `powershell` [1]（Command hook fields）。
 - **タイムアウト**: 既定は、コマンドが 600 秒、プロンプトが 30 秒、エージェントが 60 秒。`UserPromptSubmit`・`Interrupt` などは 30 秒、`SessionEnd` は 1.5 秒の共有枠。`timeout` の単位は秒 [1]（Exit code output の Timeouts）。
 - **並列**: 同じイベントに合う複数のフックは並列で動く。同じ処理を複数の設定ファイルに書いても 1 回だけ実行される [1]（Hook handler fields）。
-- **非同期**: コマンド形式で `"async": true` を付けると、Claude を待たせずにバックグラウンドで動く。非同期のフックは、動作の制御（`decision`・`continue` など）ができない。バックグラウンドになった後は `timeout` が適用されない（`asyncRewake` は適用される）。`claude -p` では、終わっていない非同期のフックはセッションの終わりに強制終了される [1]（Run hooks in the background）。アバターは状態を受け取るだけなので、`async` にして Claude を遅らせない作りにしやすい。
+- **非同期**: コマンド形式で `"async": true` を付けると、Claude を待たせずにバックグラウンドで動く。非同期のフックは、動作の制御（`decision`・`continue` など）ができない。バックグラウンドになった後は `timeout` が適用されない（`asyncRewake` は適用される）。`claude -p` では、終わっていない非同期のフックはセッションの終わりに強制終了される [1]（Run hooks in the background）。アバターは状態を受け取るだけなので、`async` にして Claude を遅らせない作りにしやすい。ただし、`Interrupt` では `async` は無視される（2026-12-20 に公式の文書で確認）。
 - **出力が Claude Code の動作に影響する条件**: 終了コード 0 は成功。2 は、ブロックできるイベントでブロック（`PreToolUse` は、JSON で `allow` を返しても、終了コード 2 ならブロックされたまま）。それ以外の非 0 は、ブロックしないエラー（`onFailure: "block"` を設定した場合を除く。v2.1.295 以降）。標準出力のプレーンテキストが Claude の文脈に入るのは、`UserPromptSubmit`・`UserPromptExpansion`・`SessionStart`・`PostModelSwitch` だけ [1]（Exit code output）。状態を送るだけのフックは、何も出力せず終了コード 0 で終わらせれば、Claude の動作に影響しない。`Notification`・`StopFailure`・`Interrupt` は、出力・終了コードの効果がほぼ無い（ブロックも変更もできない）[1]（各イベントの節）。`Stop` は、終了コード 2 で応答を続けさせてしまう（連続 8 回が上限）ので、アバターのフックは終了コード 2 を返さない [1]（Stop）。
 - **Windows**: 公式は、Windows で `"shell": "powershell"` を指定してフックを PowerShell で動かす方法を載せている。PowerShell 7 以降の `pwsh.exe` を自動で見つけ、無ければ `powershell.exe`（Windows PowerShell 5.1）に戻る。プロジェクトのフォルダの参照は `${CLAUDE_PROJECT_DIR}` か `$env:CLAUDE_PROJECT_DIR` と書く（素の `$CLAUDE_PROJECT_DIR` は PowerShell で空になる）[1]（Windows PowerShell tool）。別の節の例には、`powershell.exe -NoProfile -ExecutionPolicy Bypass -File <script>` の形もある [1]（PreModelSwitch・Elicitation の例）。実行ポリシーの `Bypass` は、実行ポリシーの緩和を伴うので、採る場合は慎重に判断する。
 - **設定ファイル**: フックは設定ファイルの `hooks` に書く（イベント名 → matcher → hooks の配列の入れ子）[1]（Matcher syntax の例）。設定ファイルの置き場の違い（ユーザー・プロジェクト・ローカル）は、2026-12-13 に確かめた（次の 1-5-2）。
@@ -139,6 +139,7 @@
 - 各イベントの正確な JSON のスキーマの全体（取得の道具が要約で返したため、原文の完全な項目の一覧との突き合わせは、実装の前に必要）。特に `tool_response` の形（ツールごとに異なる）。
 - `http` 形式のフックの、宛先の制限（ローカルホストへの送信の可否や、設定の項目）。
 - 版の条件のうち、手元の Claude Code の版で使えるか（`Interrupt` は v2.1.335 以降、`onFailure` は v2.1.295 以降、`scratchpad_dir` は v2.1.257 以降）。手元の版は確認していない。
+  - 補記（2026-12-20）: 手元の版は 2.1.353 で、上の 3 つとも版の条件を満たす。実機で動くことを確かめたのは `Interrupt` だけ。
 - 実行したときの Windows での挙動（コンソールのウィンドウが一瞬開くか、起動時間はどの程度か）。公式の記述はない。
 
 ## 2. ツール・素材・音声の利用条件

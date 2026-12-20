@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # avatar-state.sh: Claude Code のフックから呼ばれ、セッションの状態をファイルに書く。
 #
-# 使い方: bash avatar-state.sh <start|thinking|tool|waiting|done|failed|end>
+# 使い方: bash avatar-state.sh <start|thinking|tool|waiting|done|failed|interrupted|end>
 #   標準入力にフックの入力の JSON が来る。
 #
 # 読むもの: 標準入力の全体を受け取るが、取り出すのは session_id（と start のときの source）だけ。
@@ -21,6 +21,7 @@ main() {
     waiting) state=waiting ;;
     done) state=done ;;
     failed) state=failed ;;
+    interrupted) state=idle ;; # 中断（Esc など）したら待機に戻す
     end) state=end ;;
     *) return 0 ;;
   esac

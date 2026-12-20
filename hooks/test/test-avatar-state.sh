@@ -43,7 +43,7 @@ check "2 回めで started が変わらない" $([ "$(cat "$D/abc-123.started")"
 check "tool で state=tool" $(has "$D/abc-123.json" '"state":"tool"' && echo 0 || echo 1)
 
 # 状態の対応
-for pair in start:idle waiting:waiting done:done failed:failed; do
+for pair in start:idle waiting:waiting done:done failed:failed interrupted:idle; do
   run "${pair%%:*}" '{"session_id":"m1"}'
   check "対応 ${pair}" $(has "$D/m1.json" "\"state\":\"${pair##*:}\"" && echo 0 || echo 1)
 done
@@ -56,6 +56,9 @@ run start '{"session_id":"r2","source":"startup"}'
 check "start+startup で false" $(has "$D/r2.json" '"resumed":false' && echo 0 || echo 1)
 run thinking '{"session_id":"r3","source":"resume"}'
 check "thinking に resume が混ざっても false" $(has "$D/r3.json" '"resumed":false' && echo 0 || echo 1)
+
+run interrupted '{"session_id":"r4","source":"user","reason":"stop"}'
+check "interrupted で false" $(has "$D/r4.json" '"resumed":false' && echo 0 || echo 1)
 
 # end
 reset
