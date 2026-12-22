@@ -8,9 +8,9 @@
 
 この章を終えると、次の状態になります。このリポジトリを clone して使う人は、1・2 節だけを行うので、1 だけを満たせば完了です。
 
-1. Node.js 26（LTS）が入り、PowerShell で `node -v` と `npm -v` が動く
+1. Node.js 26（LTS）が入り、PowerShell で `node -v` と `npm.cmd -v` が動く
 2. リポジトリの `app/` フォルダに、Electron を依存として持つプロジェクトができている
-3. `npm run start` で Electron が動き、端末に文が表示される
+3. `npm.cmd run start` で Electron が動き、端末に文が表示される
 
 ## 1. 前提の確認: Git for Windows
 
@@ -50,7 +50,7 @@ node -v
 ```
 
 ```powershell
-npm -v
+npm.cmd -v
 ```
 
 **期待する結果**
@@ -63,6 +63,8 @@ v26.（以下、版の番号）
 ```
 
 読み方: `node -v` が `v26.` で始まれば、版が合っています。`v24.` など別の版が出たときは、ダウンロードのページで選んだ版が違っていました。この章を書いた時点の Electron（45.7.0）の `package.json` が求める Node.js は 22.12.0 以上なので、その版でも進められる見込みですが、この章が前提にしているのは 26 です。Electron が求める版は、4 節で入れたあとに `app/node_modules/electron/package.json` の `engines` の欄で確かめられます。
+
+この教科書では、PowerShell で `npm` の代わりに `npm.cmd` と打ちます。PowerShell で `npm` と打つと `npm.ps1` というスクリプトが選ばれ、スクリプトの実行を制限している PC（実行ポリシーの設定）では、エラーで止まるためです。`npm.cmd` は、Node.js と一緒に入る同じ働きのバッチファイルで、この制限を受けません。実行ポリシーを緩める必要はありません（実機で見た動作で、この章の出典には書かれていません）。
 
 ### インストーラの確かめ方
 
@@ -102,10 +104,10 @@ cd app
 ```
 
 ```powershell
-npm init
+npm.cmd init
 ```
 
-`npm init` は、質問に答えて `package.json` を作ります。公式のチュートリアルに沿って、次のように答えます [1]。
+`npm.cmd init` は、質問に答えて `package.json` を作ります。公式のチュートリアルに沿って、次のように答えます [1]。
 
 | 質問 | 答え |
 |---|---|
@@ -127,7 +129,7 @@ npm init
 `app/` で次を実行します [1]。
 
 ```powershell
-npm install electron --save-dev
+npm.cmd install electron --save-dev
 ```
 
 **期待する結果**
@@ -148,7 +150,7 @@ npm install electron --save-dev
 }
 ```
 
-`npm init` が作った `test` などの項目が既にあるときは、それを残したまま `start` の行を足します。
+`npm.cmd init` が作った `test` などの項目が既にあるときは、それを残したまま `start` の行を足します。
 
 ## 6. Electron が動くことの確認
 
@@ -161,7 +163,7 @@ console.log('Hello from Electron 👋')
 `app/` で次を実行します。
 
 ```powershell
-npm run start
+npm.cmd run start
 ```
 
 **期待する結果**
@@ -178,8 +180,9 @@ Hello from Electron 👋
 
 ## うまくいかないとき
 
-- `node` や `npm` が見つからないと言われる: 導入の前から開いていた PowerShell を閉じ、新しい PowerShell を開いて、もう一度 `node -v` を実行します。
-- `npm install electron --save-dev` が失敗する: 4 節の最後の案内（Advanced Installation）を見ます。
+- `npm` が「スクリプトの実行が無効になっているため」という意味のエラーで止まる: `npm.cmd` と打ちます（2 節）。
+- `node` や `npm.cmd` が見つからないと言われる: 導入の前から開いていた PowerShell を閉じ、新しい PowerShell を開いて、もう一度 `node -v` を実行します。
+- `npm.cmd install electron --save-dev` が失敗する: 4 節の最後の案内（Advanced Installation）を見ます。
 - 追加ツールの選択肢にチェックを入れてしまった: 下の「追加ツールを取り除く」を見ます。
 
 ### 追加ツールを取り除く

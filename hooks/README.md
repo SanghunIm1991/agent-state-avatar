@@ -10,9 +10,9 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 
 ## 登録の仕方
 
-登録から動作の確認までの手順（バックアップ・JSON の確かめ・`/hooks` での確かめを含む）は、[docs/setup/run_prototype.md](../docs/setup/run_prototype.md) の 4〜6 節にあります。ここでは要点だけを示します。
+登録から動作の確認までの手順（バックアップ・JSON の確かめ・`/hooks` での確かめを含む）は、[docs/setup/run_prototype.md](../docs/setup/run_prototype.md) の 4〜6 節に、ほかのリポジトリで使うときの登録は 7 節にあります。ここでは要点だけを示します。
 
-1. `settings.local.example.json` の `hooks` の部分を、自分の `.claude/settings.local.json` に写す。clone しただけで動かないよう、共有の `.claude/settings.json` には入れない
+1. `settings.local.example.json` の `hooks` の部分を、自分の `.claude/settings.local.json` に写す。clone しただけで動かないよう、共有の `.claude/settings.json` には入れない。例をそのまま写して動くのは、このリポジトリだけ。ほかのリポジトリでは、`$CLAUDE_PROJECT_DIR` を clone した場所の絶対パスに置き換える（スクリプトは写さない）
 2. 登録するもの
 
 | イベント | 引数 | 意味 |

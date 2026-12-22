@@ -34,7 +34,7 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 
 1. [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) の 1・2 節: Git for Windows の確認と、Node.js の導入（Windows）。3〜6 節は、アプリを一から作る流れの説明です。clone したフォルダでは行わないでください
 2. このリポジトリを clone します。GitHub のこのリポジトリのページで「Code」ボタンを押すと出る URL をコピーし、`git clone <コピーした URL>` を実行します
-3. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）
+3. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）。ほかのリポジトリでの Claude Code の状態も顔に出したいときは、6 節まで終えてから、7 節の手順で登録します（登録の例の JSON を写すだけでは動きません）
 
 手順書は、どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
 
@@ -55,8 +55,8 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
    ```powershell
    git switch --detach <タグの名前>
    cd app
-   npm ci
-   npm run start
+   npm.cmd ci
+   npm.cmd run start
    ```
 
 最新の版に戻すときは、アプリを閉じ、clone したフォルダで次を実行します。
@@ -65,8 +65,8 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
 git switch main
 git pull
 cd app
-npm ci
-npm run start
+npm.cmd ci
+npm.cmd run start
 ```
 
 - リポジトリのファイルを自分で変えていると、`git switch` が「Your local changes ...」というエラーで止まることがあります。残したい変更は、そのファイルを別の場所に写しておきます。そのあと `git restore <ファイルの名前>` を実行すると、変更が消えて元に戻り、切り替えられるようになります
