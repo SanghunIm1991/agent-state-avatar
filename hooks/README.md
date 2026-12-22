@@ -4,7 +4,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 
 ## 中身
 
-- `avatar-state.sh`: 引数（`start`・`thinking`・`tool`・`waiting`・`done`・`failed`・`interrupted`・`end`）に応じて、状態のフォルダに `<session_id>.json` と `<session_id>.started` を書く。標準入力の全体を受け取るが、取り出すのは `session_id`（と、`start` のときの `source`）だけ。プロンプトやコマンドの中身は書かず、出力もしない
+- `avatar-state.sh`: 引数（`start`・`thinking`・`tool`・`waiting`・`done`・`failed`・`interrupted`・`end`）に応じて、状態のフォルダに `<session_id>.json` と `<session_id>.started` を書く。標準入力の全体を受け取るが、取り出すのは `session_id`（と、`start` のときの `source`）だけ。`done` のときは、裏に残っている作業の種類（`background_tasks` の `type`）にサブエージェントがあるかだけを調べる。プロンプトやコマンドの中身は書かず、出力もしない
 - `settings.local.example.json`: 登録の例。Claude Code は、このファイルを自動では読まない
 - `test/test-avatar-state.sh`: スクリプトのテスト（`bash hooks/test/test-avatar-state.sh`）
 
@@ -22,7 +22,7 @@ Claude Code のフックから呼ばれ、状態をファイルに書くスク�
 | PreToolUse | tool | ツールの実行中 |
 | PostToolUse・PostToolUseFailure | thinking | 考え中に戻る |
 | Notification（matcher `permission_prompt`） | waiting | 判断待ち |
-| Stop | done | 完了 |
+| Stop | done | 完了。サブエージェントが裏に残っている間は、考え中のまま |
 | StopFailure | failed | 失敗 |
 | Interrupt | interrupted | 中断（Esc など）したら待機に戻る（Claude Code 2.1.335 以降） |
 | SessionEnd | end | ファイルを消す |

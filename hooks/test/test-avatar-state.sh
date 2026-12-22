@@ -48,6 +48,23 @@ for pair in start:idle waiting:waiting done:done failed:failed interrupted:idle;
   check "対応 ${pair}" $(has "$D/m1.json" "\"state\":\"${pair##*:}\"" && echo 0 || echo 1)
 done
 
+# サブエージェントが裏に残っているときの Stop（done）
+reset
+run done '{"session_id":"b1","background_tasks":[{"id":"x","type":"shell","status":"running","command":"secret cmd"},{"id":"y","type":"subagent","status":"running","description":"secret text"}],"session_crons":[]}'
+check "done: サブエージェントが残っていれば thinking" $(has "$D/b1.json" '"state":"thinking"' && echo 0 || echo 1)
+check "done: 残っている作業の中身を書かない" $(grep -rq 'secret' "$D" && echo 1 || echo 0)
+check "done: 出力が空・終了コード 0" $([ -z "$OUT" ] && [ "$RC" -eq 0 ] && echo 0 || echo 1)
+run done '{"session_id":"b1","background_tasks":[],"session_crons":[]}'
+check "done: 全部終われば done" $(has "$D/b1.json" '"state":"done"' && echo 0 || echo 1)
+run done '{ "session_id": "b2", "background_tasks": [ { "id": "y", "type": "subagent" } ] }'
+check "done: 空白入りの JSON でも thinking" $(has "$D/b2.json" '"state":"thinking"' && echo 0 || echo 1)
+run done '{"session_id":"b3","background_tasks":[{"id":"x","type":"shell","status":"running"}]}'
+check "done: シェルだけなら done" $(has "$D/b3.json" '"state":"done"' && echo 0 || echo 1)
+run done '{"session_id":"b4","last_assistant_message":"\"background_tasks\":[{\"type\":\"subagent\"}]","background_tasks":[]}'
+check "done: 応答の文の中の語では変わらない" $(has "$D/b4.json" '"state":"done"' && echo 0 || echo 1)
+run failed '{"session_id":"b5","background_tasks":[{"id":"y","type":"subagent"}]}'
+check "failed: サブエージェントが残っていても failed" $(has "$D/b5.json" '"state":"failed"' && echo 0 || echo 1)
+
 # resumed
 reset
 run start '{"session_id":"r1","source":"resume"}'

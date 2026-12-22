@@ -5,6 +5,7 @@
 #   標準入力にフックの入力の JSON が来る。
 #
 # 読むもの: 標準入力の全体を受け取るが、取り出すのは session_id（と start のときの source）だけ。
+#   done のときは、裏の作業の種類（type）にサブエージェントがあるかだけを調べる（書かない）。
 #   プロンプト・ツールの入力・コマンドなどの中身は、書かず・出力しない。
 # 書くもの: 状態のフォルダ（環境変数 AGENT_AVATAR_STATE_DIR、無ければ /tmp/agent-state-avatar）に
 #   <session_id>.json    ... 状態を 1 行の JSON で（一時ファイルに書いてから mv で置き換える）
@@ -38,6 +39,12 @@ main() {
     [ -d "$dir" ] || return 0
     rm -f "$dir/$id.json" "$dir/$id.started"
     return 0
+  fi
+
+  # メインの応答が終わっても、サブエージェントが裏に残っている間は、完了にせず考え中にする。
+  # 文字列の中の引用符は \" になるので、応答の文に同じ語があっても当たらない
+  if [ "$arg" = done ] && printf '%s' "$input" | grep -Eq '"type"[[:space:]]*:[[:space:]]*"subagent"'; then
+    state=thinking
   fi
 
   resumed=false
