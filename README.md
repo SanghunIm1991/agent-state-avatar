@@ -59,6 +59,8 @@ Claude Code の状態（考え中・ツールの実行中・判断待ち・完�
    npm.cmd run start
    ```
 
+新しい版に更新するときは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の 8 節の手順で、フックの登録も入れ替えます。
+
 最新の版に戻すときは、アプリを閉じ、clone したフォルダで次を実行します。
 
 ```powershell
@@ -70,7 +72,7 @@ npm.cmd run start
 ```
 
 - リポジトリのファイルを自分で変えていると、`git switch` が「Your local changes ...」というエラーで止まることがあります。残したい変更は、そのファイルを別の場所に写しておきます。そのあと `git restore <ファイルの名前>` を実行すると、変更が消えて元に戻り、切り替えられるようになります
-- フックの登録（`.claude/settings.local.json`）は、版を切り替えてもそのまま残ります。登録の例（`hooks/settings.local.example.json`）の中身が版によって違うときは、切り替えた版の例に合わせて登録し直してください
+- フックの登録（`.claude/settings.local.json`）は、版を切り替えてもそのまま残ります。登録の例（`hooks/settings.local.example.json`）の中身が版によって違うときは、切り替えた版の例に合わせて登録し直してください（同じ文書の 8-2 節のコマンドで入れ替えられます。古い版の手順書に 8-2 節が無いときは、`main` の版のものを使います）
 - タグは最新の 2 つを残し、それより古いものは消します。以前に取得したタグは、手元の一覧に残ることがあります
 
 ## 使う人が触れるもの・触れなくてよいもの
@@ -82,7 +84,7 @@ npm.cmd run start
 | もの | 使い方 |
 | --- | --- |
 | [docs/setup/nodejs_electron.md](docs/setup/nodejs_electron.md) | 1・2 節を読む。Git for Windows の確認と、Node.js の導入（Windows） |
-| [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 読む。起動・フックの登録・動作の確認・外し方（Windows） |
+| [docs/setup/run_prototype.md](docs/setup/run_prototype.md) | 読む。起動・フックの登録・動作の確認・更新・外し方（Windows） |
 | [hooks/README.md](hooks/README.md) | 読む。フックのスクリプトと登録の説明 |
 | `hooks/settings.local.example.json` | 写す。フックの登録の例（自動では読まれない） |
 | `.claude/settings.local.json` | 自分で作る・変える。手順に従ってフックを登録する、自分だけの設定（リポジトリには入っていない） |

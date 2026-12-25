@@ -2,7 +2,7 @@
 
 > 位置づけ: 前の章「[Node.js と Electron の準備（Windows）](nodejs_electron.md)」の続きの、試作の段階 1（状態ごとの静止画の切り替え）を動かす章の下書きです。clone したリポジトリのアプリを起動し、Claude Code のフックを登録して、Claude Code の状態に合わせて顔が変わることを確かめます。各部分の仕組みの解説は、後の章で扱います（作成中）。のちに教科書の本文へ統合します。
 >
-> 期待する結果の出どころ: 2-2 節のテストの表示は 2026-12-13 に、2-3 節のテストの表示は 2026-12-22 に、Windows で実行して確かめた表示です。3〜6 節は、2026-12-20 に Windows の実機（Claude Code 2.1.353）で、アプリの起動と操作（3 節）、フォルダの照合（4 節）、前からの設定にフックを足すコマンド（5-3 節）、`/hooks` の一覧（5-4 節）、起動し直したセッションの行がメニューに出ること（6-1 節。頼みごとを送って完了したあとに見た）、待機・考え中・ツールの実行中・判断待ち・完了の顔（6-2・6-3 節）、完了のあと何もしないと待機へ戻ること（6-2 節）、考え中（青）からの中断で待機に戻ること（6-4 節）、状態のファイルの項目（6-5 節）、`/exit` でメニューが「セッションはありません」に戻ること（6-6 節）を確かめました。設定のファイルが無いときに例を写す手順（5-3 節）、起動した直後、何も送らないうちに行が出ること（6-1 節）、承認を拒否したときの顔（6-3 節）、ツールの実行中（紫）からの中断（6-4 節）、複数のセッション（6-7 節）は、コードと公式の文書からの想定で、まだ確かめていません。アプリ・状態のフォルダ・環境変数の名前は、実機で確かめたあとに今のものへ変えました。変えたあとの実機では、アプリの起動と、顔が青（考え中）から緑（完了）に変わることだけを確かめています。2026-12-22 には、別の PC でもアプリを動かせました。その PC では `npm` が PowerShell の実行ポリシーで止まったので、`npm.cmd` を使いました（どの節まで確かめたかの記録はありません）。7 節（ほかのリポジトリでの登録）は、同じ日に、設定を書くコマンドと、書いた設定のコマンドで状態のファイルができることを一時フォルダで確かめました。ほかのリポジトリで Claude Code を起動して顔が変わることは、まだ確かめていません。実機の表示が違うときは、実機を優先してください。
+> 期待する結果の出どころ: 2-2 節のテストの表示は 2026-12-13 に、2-3 節のテストの表示は 2026-12-22 に、Windows で実行して確かめた表示です。3〜6 節は、2026-12-20 に Windows の実機（Claude Code 2.1.353）で、アプリの起動と操作（3 節）、フォルダの照合（4 節）、前からの設定にフックを足すコマンド（5-3 節）、`/hooks` の一覧（5-4 節）、起動し直したセッションの行がメニューに出ること（6-1 節。頼みごとを送って完了したあとに見た）、待機・考え中・ツールの実行中・判断待ち・完了の顔（6-2・6-3 節）、完了のあと何もしないと待機へ戻ること（6-2 節）、考え中（青）からの中断で待機に戻ること（6-4 節）、状態のファイルの項目（6-5 節）、`/exit` でメニューが「セッションはありません」に戻ること（6-6 節）を確かめました。設定のファイルが無いときに例を写す手順（5-3 節）、起動した直後、何も送らないうちに行が出ること（6-1 節）、承認を拒否したときの顔（6-3 節）、ツールの実行中（紫）からの中断（6-4 節）、複数のセッション（6-7 節）は、コードと公式の文書からの想定で、まだ確かめていません。アプリ・状態のフォルダ・環境変数の名前は、実機で確かめたあとに今のものへ変えました。変えたあとの実機では、アプリの起動と、顔が青（考え中）から緑（完了）に変わることだけを確かめています。2026-12-22 には、別の PC でもアプリを動かせました。その PC では `npm` が PowerShell の実行ポリシーで止まったので、`npm.cmd` を使いました（どの節まで確かめたかの記録はありません）。7 節（ほかのリポジトリでの登録）は、同じ日に、設定を書くコマンドと、書いた設定のコマンドで状態のファイルができることを一時フォルダで確かめました。ほかのリポジトリで Claude Code を起動して顔が変わることは、まだ確かめていません。8 節（更新）は、2026-12-25 に、フックの登録を入れ替えるコマンドだけを、一時フォルダの設定のファイルで確かめました。更新の全体を通しては、まだ確かめていません。実機の表示が違うときは、実機を優先してください。
 
 前提: 前の章の 1 節（Git for Windows）と 2 節（Node.js 26）を終えていること。Claude Code が入っていて、このリポジトリのフォルダで起動できること。前の章の 3〜6 節（プロジェクトを一から作る流れ）は、この章では要りません。clone したリポジトリには、作り終えた `app/` が入っているためです。
 
@@ -527,7 +527,126 @@ bash "<clone した場所>/hooks/avatar-state.sh" done
 
 読み方: 行が増えないときは、末尾の「うまくいかないとき」を見ます。clone したフォルダを移動したり消したりすると、スクリプトが見つからなくなります。移動したときは、登録したリポジトリの設定のパスも直します。
 
-## 8. フックを外す
+## 8. 新しい版に更新する
+
+リポジトリに新しい版が出たら、アプリとフックを更新します。更新するものは 3 つあり、入れ替わり方が違います。
+
+| もの | 入れ替わり方 |
+|---|---|
+| アプリ（`app/`） | `git pull` で新しくなる。依存のパッケージは `npm.cmd ci` で入れ直す |
+| フックのスクリプト（`hooks/avatar-state.sh`） | `git pull` で新しくなる。ほかのリポジトリに登録したフックも、clone したフォルダの同じスクリプトを呼ぶので、写し直しは要らない |
+| フックの登録（各リポジトリの `.claude\settings.local.json`） | `git pull` では変わらない。登録したリポジトリごとに、8-2 節で入れ替える |
+
+### 8-1. アプリとスクリプトを更新する
+
+先に、アプリを右クリックのメニューの「終了」で閉じ、フックを登録したリポジトリの Claude Code を `/exit` で終えます。動いているアプリのファイルは入れ替えられないことがあり、Claude Code は設定のファイルに許可などを書き足すことがあるためです。
+
+PowerShell で、clone したフォルダを新しい版にします。
+
+```powershell
+cd <clone した場所>
+```
+
+```powershell
+git switch main
+```
+
+```powershell
+git pull
+```
+
+**期待する結果**
+
+新しい版があれば変わったファイルの一覧が、無ければ `Already up to date.` が表示されます（Git の動作の想定で、表示は確かめていません）。
+
+読み方: 「Your local changes ...」というエラーで止まったときは、リポジトリのファイルを自分で変えています。[README](../../README.md) の「動かなくなったとき」の節の説明に従います。
+
+スクリプトは自分の権限で動くので、`hooks/avatar-state.sh` と `hooks/settings.local.example.json` が変わっていたら、開いて読みます。そのあと、依存を入れ直します。
+
+```powershell
+cd app
+```
+
+```powershell
+npm.cmd ci
+```
+
+```powershell
+cd ..
+```
+
+### 8-2. フックの登録を入れ替える
+
+登録の例が前の版から変わっていなければ、この節は飛ばせます。分からないときは、行って構いません。何度行っても、登録は二重になりません。
+
+PowerShell の同じウィンドウで、clone したフォルダから、新しい登録の中身を用意します。7-2 節と同じ 2 行です。
+
+```powershell
+$script = "$($PWD.Path.Replace('\', '/'))/hooks/avatar-state.sh"
+```
+
+```powershell
+$json = (Get-Content hooks\settings.local.example.json -Raw -Encoding UTF8).Replace('$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh', $script)
+```
+
+ここからは、**フックを登録したリポジトリごとに**繰り返します。登録した場所の一覧はどこにも残らないので、自分で登録したリポジトリを思い出して行います。clone したフォルダに登録したときは、そこも含めます。移動して、バックアップを取ります。同じ名前のファイルが既にあるときは、上書きしないよう別の名前にします。
+
+```powershell
+cd <フックを登録したリポジトリの場所>
+```
+
+```powershell
+Copy-Item .claude\settings.local.json $HOME\<リポジトリの名前>.settings.local.json.update.bak
+```
+
+設定を読み、`avatar-state.sh` を呼ぶ古い登録だけを外して、新しい登録を足します。許可の一覧や、自分で足したほかのフックは残します。このまとまりは、全部を一度に貼って実行します。まだファイルは変わりません。
+
+```powershell
+$settings = Get-Content .claude\settings.local.json -Raw -Encoding UTF8 | ConvertFrom-Json
+if (-not $settings.hooks) { $settings | Add-Member -Force -NotePropertyName hooks -NotePropertyValue ([pscustomobject]@{}) }
+$new = ($json | ConvertFrom-Json).hooks
+$events = @($settings.hooks.PSObject.Properties.Name) + @($new.PSObject.Properties.Name) | Where-Object { $_ } | Select-Object -Unique
+foreach ($event_name in $events) {
+  $groups = @()
+  foreach ($group in @($settings.hooks.$event_name | Where-Object { $_ })) {
+    $others = @($group.hooks | Where-Object { $_.command -notlike '*avatar-state.sh*' })
+    if ($others.Count -gt 0) { $group.hooks = $others; $groups += $group }
+  }
+  $groups += @($new.$event_name | Where-Object { $_ })
+  $settings.hooks.PSObject.Properties.Remove($event_name)
+  if ($groups.Count -gt 0) { $settings.hooks | Add-Member -NotePropertyName $event_name -NotePropertyValue $groups }
+}
+```
+
+赤い文字のエラーが出たら、次へ進まずに止めます。出なければ、書き戻します。
+
+```powershell
+[IO.File]::WriteAllText("$PWD\.claude\settings.local.json", ($settings | ConvertTo-Json -Depth 20))
+```
+
+書いた登録を表示させます。
+
+```powershell
+(Get-Content .claude\settings.local.json -Raw -Encoding UTF8 | ConvertFrom-Json).hooks.PSObject.Properties.Value.hooks.command | Select-String avatar-state.sh
+```
+
+**期待する結果**
+
+`avatar-state.sh` を呼ぶ行が、例にあるイベントの数だけ並びます（この章を書いた時点では 10 行）。
+
+```text
+bash "<clone した場所>/hooks/avatar-state.sh" start
+（中略）
+bash "<clone した場所>/hooks/avatar-state.sh" end
+```
+
+読み方: 行の数が例と同じで（`thinking` は 3 つのイベントで使うので、3 行あります）、どの行のパスも clone した場所の絶対パスになっていれば、入れ替えられています。clone したフォルダの登録も、`$CLAUDE_PROJECT_DIR` から絶対パスの形に変わりますが、呼ぶスクリプトは同じです。違うときは、バックアップを `.claude\settings.local.json` に写して元に戻します。
+
+### 8-3. 起動し直して確かめる
+
+clone したフォルダの `app/` で `npm.cmd run start` を実行してアプリを起動し、登録したリポジトリで Claude Code を新しく起動します。頼みごとを 1 つ送り、顔が青（考え中）から緑（完了）に変われば、更新は終わりです。うまくいけば、バックアップは消して構いません。
+
+## 9. フックを外す
 
 試作を使わなくなったら、フックを外します。
 
