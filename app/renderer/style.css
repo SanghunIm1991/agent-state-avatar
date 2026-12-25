@@ -18,7 +18,7 @@ html, body {
   top: 0;
   width: 160px;
   height: 160px;
-  /* 当たり判定だけを顔の円（半径 70 + 線 2）に絞る。絵は切り取らない */
+  /* 当たり判定だけを円（半径 72）に絞る。絵は切り取らない */
   clip-path: circle(72px at 50% 50%);
   cursor: grab;
 }

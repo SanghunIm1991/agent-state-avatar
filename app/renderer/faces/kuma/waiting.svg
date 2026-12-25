@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>くま: 判断待ち</title>
+<circle cx="34" cy="42" r="20" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<circle cx="126" cy="42" r="20" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<circle cx="34" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="126" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="80" cy="90" r="60" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<ellipse cx="80" cy="113" rx="34" ry="25" fill="#FFFFFF" opacity="0.6"/>
+<ellipse cx="80" cy="97" rx="9" ry="6" fill="#4A3B05"/>
+<circle cx="58" cy="76" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="60" cy="74" r="4.5" fill="#4A3B05"/><circle cx="102" cy="76" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="104" cy="74" r="4.5" fill="#4A3B05"/><ellipse cx="80" cy="115" rx="7" ry="6" fill="#4A3B05"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#B58F0E" stroke-width="3"/><path d="M-6 -4 Q-6 -11 0 -11 Q7 -11 7 -5 Q7 -1 2 1 Q0 2 0 5" fill="none" stroke="#4A3B05" stroke-width="4" stroke-linecap="round"/><circle cy="11" r="2.6" fill="#4A3B05"/></g>
+</svg>

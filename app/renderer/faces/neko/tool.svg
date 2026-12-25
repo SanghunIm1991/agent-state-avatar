@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ねこ: ツールの実行中</title>
+<path d="M30 66 L32 12 L74 38 Z M130 66 L128 12 L86 38 Z" fill="#B79CE6" stroke="#6A47A8" stroke-width="4" stroke-linejoin="round"/>
+<path d="M39 46 L40 27 L56 38 Z M121 46 L120 27 L104 38 Z" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="80" cy="92" rx="60" ry="54" fill="#B79CE6" stroke="#6A47A8" stroke-width="4"/>
+<path d="M8 88 L30 93 M8 106 L30 104 M152 88 L130 93 M152 106 L130 104" stroke="#2D2145" stroke-width="3" stroke-linecap="round"/>
+<path d="M75 95 L85 95 L80 101 Z" fill="#2D2145"/>
+<path d="M48 66 L66 71 M112 66 L94 71" fill="none" stroke="#2D2145" stroke-width="5" stroke-linecap="round"/><circle cx="58" cy="82" r="7" fill="#2D2145"/><circle cx="102" cy="82" r="7" fill="#2D2145"/><path d="M70 116 L90 116" fill="none" stroke="#2D2145" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#6A47A8" stroke-width="3"/><g stroke="#6A47A8" stroke-width="5" stroke-linecap="round"><line x1="0" y1="-10" x2="0" y2="10" transform="rotate(0)"/><line x1="0" y1="-10" x2="0" y2="10" transform="rotate(45)"/><line x1="0" y1="-10" x2="0" y2="10" transform="rotate(90)"/><line x1="0" y1="-10" x2="0" y2="10" transform="rotate(135)"/></g><circle r="7" fill="#6A47A8"/><circle r="3.5" fill="#FFFFFF"/></g>
+</svg>

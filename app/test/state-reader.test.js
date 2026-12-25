@@ -6,96 +6,98 @@ const os = require('node:os');
 const path = require('node:path');
 const { createStateReader } = require('../src/state-reader');
 
-async function tmpDir() {
-  return fs.mkdtemp(path.join(os.tmpdir(), 'avatar-reader-test-'));
+const HOUR = 3600 * 1000;
+const j = (id, state, time = 1) => JSON.stringify({ session_id: id, state, time, resumed: false });
+const pr = (pid, session = 5) => JSON.stringify({ pid, process_started: 1000, session_started: session });
+
+// 一時フォルダに files を置き、ageMs だけ古くして、fn に渡す。終わったら消す
+async function withDir(files, fn) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'avatar-reader-test-'));
+  const put = async (name, body, ageMs = 0) => {
+    await fs.writeFile(path.join(dir, name), body);
+    const t = new Date(Date.now() - ageMs);
+    await fs.utimes(path.join(dir, name), t, t);
+  };
+  const got = [];
+  const reader = createStateReader({
+    dir, intervalMs: 1000, doneToIdleMs: 60000, staleMs: 12 * HOUR, graceMs: 5000, deadCleanupMs: 60000,
+    isAlive: ({ pid }) => pid < 100, // テストの約束: 100 以上は終わったプロセス
+    onAvatars: (a) => got.push(a),
+  });
+  try {
+    for (const [name, body, age] of files) await put(name, body, age);
+    await fn({ reader, put, got, ls: async () => (await fs.readdir(dir)).sort() });
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 }
-const mk = (dir, now, extra = {}) =>
-  createStateReader({ dir, intervalMs: 1000, doneToIdleMs: 60000, staleMs: 3600000, onSnapshot() {}, now: () => now, ...extra });
-const j = (id, state, time) => JSON.stringify({ session_id: id, state, time, resumed: false });
+const ids = (avatars) => avatars.map((a) => a.sessionId);
 
-test('1 回の読みでスナップショットができる', async () => {
-  const dir = await tmpDir();
-  try {
-    await fs.writeFile(path.join(dir, 'a.json'), j('a', 'tool', 1000));
-    await fs.writeFile(path.join(dir, 'a.started'), '1000\n');
-    await fs.writeFile(path.join(dir, 'b.json'), j('b', 'done', 1000));
-    await fs.writeFile(path.join(dir, 'b.started'), '900\n');
-    await fs.writeFile(path.join(dir, 'c.json'), '{broken');
-    const r = mk(dir, 1000 * 1000 + 61000);
-    const snap = await r.readOnce();
-    assert.equal(snap.sessions.length, 2);
-    assert.equal(snap.sessionId, 'b'); // 開始が早い
-    assert.equal(snap.state, 'idle'); // done から 60 秒以上
-    assert.equal(snap.sessions.find((s) => s.sessionId === 'a').state, 'tool');
-    assert.equal(snap.sessions.find((s) => s.sessionId === 'a').startedAt, 1000000);
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
+test('動いているプロセスのセッションだけを出す', () =>
+  withDir([['a.json', j('a', 'tool')], ['a.proc', pr(1)], ['b.json', j('b', 'thinking')], ['b.proc', pr(200)], ['c.json', '{broken']],
+    async ({ reader }) => assert.deepEqual((await reader.readOnce()).map((a) => [a.sessionId, a.state]), [['a', 'tool']])));
+
+test('動いているセッションは、12 時間を超えて更新が無くても残る', () =>
+  withDir([['a.json', j('a', 'idle'), 48 * HOUR], ['a.started', '1', 48 * HOUR], ['a.proc', pr(1), 48 * HOUR]],
+    async ({ reader, ls }) => {
+      assert.deepEqual(ids(await reader.readOnce()), ['a']);
+      assert.deepEqual(await ls(), ['a.json', 'a.proc', 'a.started']);
+    }));
+
+test('終わった後に状態のファイルが作り直されても出さず、しばらくして全部消す', () =>
+  withDir([['a.proc', pr(200), 2 * HOUR], ['a.json', j('a', 'thinking'), 0], ['a.started', '1', 0]],
+    async ({ reader, put, ls }) => {
+      assert.deepEqual(await reader.readOnce(), []);
+      assert.deepEqual(await ls(), ['a.json', 'a.proc', 'a.started']); // 書かれた直後は残す
+      await put('a.json', j('a', 'thinking'), 61000);
+      await put('a.started', '1', 61000);
+      assert.deepEqual(await reader.readOnce(), []);
+      assert.deepEqual(await ls(), []);
+    }));
+
+test('終わったプロセスのセッションを別のプロセスで再開しても、状態は消えない', () =>
+  withDir([['a.proc', pr(200), HOUR], ['a.json', j('a', 'idle'), 0], ['a.started', '1', HOUR]],
+    async ({ reader, put, ls }) => {
+      assert.deepEqual(await reader.readOnce(), []);
+      await put('a.proc', pr(2)); // フックが記録を書き直した
+      assert.deepEqual(ids(await reader.readOnce()), ['a']);
+      assert.deepEqual(await ls(), ['a.json', 'a.proc', 'a.started']);
+    }));
+
+test('記録の無い古いファイルは消え、関係ない名前と中身は残る', () => {
+  const old = 13 * HOUR;
+  return withDir([
+    ['old.json', j('old', 'idle'), old], ['old.started', '1\n', old], ['.old.json.tmp.abc123', '', old], ['.old.proc.tmp.abc123', '', old],
+    ['keep.txt', 'x', old], ['x.json.bak', 'x', old], ['x.json', '{"name":"pkg"}', old], ['y.started', 'abc', old],
+    ['z.proc', 'abc', old], ['.foo.tmp.1', 'x', old], ['new.json', j('new', 'idle')],
+  ], async ({ reader, ls }) => {
+    assert.deepEqual(ids(await reader.readOnce()), ['new']);
+    assert.deepEqual(await ls(), ['.foo.tmp.1', 'keep.txt', 'new.json', 'x.json', 'x.json.bak', 'y.started', 'z.proc']);
+  });
 });
 
-test('古いファイルは消え、関係ない名前は残る', async () => {
-  const dir = await tmpDir();
-  try {
-    const old = new Date(Date.now() - 10 * 3600 * 1000);
-    const body = (n) => (n === 'old.started' ? '1\n' : n === 'x.json' ? '{"name":"pkg"}' : n === 'y.started' ? 'abc' : j('old', 'idle', 1));
-    for (const n of ['old.json', 'old.started', '.old.json.tmp.abc123', 'keep.txt', 'x.json.bak', 'x.json', 'y.started', '.foo.tmp.1']) {
-      await fs.writeFile(path.join(dir, n), body(n));
-      await fs.utimes(path.join(dir, n), old, old);
-    }
-    await fs.writeFile(path.join(dir, 'new.json'), j('new', 'idle', 1));
-    const r = mk(dir, Date.now());
-    const snap = await r.readOnce();
-    const left = (await fs.readdir(dir)).sort();
-    assert.deepEqual(left, ['.foo.tmp.1', 'keep.txt', 'new.json', 'x.json', 'x.json.bak', 'y.started']);
-    assert.deepEqual(snap.sessions.map((s) => s.sessionId), ['new']);
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
-});
+test('json が新しければ、古い started は消えない', () =>
+  withDir([['a.json', j('a', 'idle')], ['a.started', '1\n', 13 * HOUR]], async ({ reader, ls }) => {
+    assert.equal((await reader.readOnce())[0].startedAt, 1000);
+    assert.deepEqual(await ls(), ['a.json', 'a.started']);
+  }));
 
 test('フォルダが無くてもエラーにならず、作られない', async () => {
   const dir = path.join(os.tmpdir(), 'avatar-reader-missing-' + process.pid);
-  const r = mk(dir, Date.now());
-  const snap = await r.readOnce();
-  assert.deepEqual(snap, { state: 'idle', sessionId: null, sessions: [] });
+  const r = createStateReader({ dir, isAlive: () => true });
+  assert.deepEqual(await r.readOnce(), []);
   await assert.rejects(fs.stat(dir));
 });
 
-test('tick は変化があったときだけ通知し、setPinned で選択が変わる', async () => {
-  const dir = await tmpDir();
-  try {
-    await fs.writeFile(path.join(dir, 'a.json'), j('a', 'idle', 1));
-    await fs.writeFile(path.join(dir, 'a.started'), '1\n');
-    await fs.writeFile(path.join(dir, 'b.json'), j('b', 'tool', 1));
-    await fs.writeFile(path.join(dir, 'b.started'), '2\n');
-    const got = [];
-    const r = mk(dir, 5000, { onSnapshot: (s) => got.push(s) });
-    await r.tick();
-    await r.tick();
-    assert.equal(got.length, 1);
-    assert.equal(got[0].sessionId, 'a');
-    r.setPinned('b');
-    await new Promise((res) => setTimeout(res, 100));
+test('tick は最初と、変化があったときだけ知らせる', () =>
+  withDir([], async ({ reader, put, got }) => {
+    await reader.tick();
+    await reader.tick();
+    assert.deepEqual(got, [[]]); // 0 個でも、最初の 1 回は知らせる（眠った顔を出すため）
+    await put('a.json', j('a', 'tool'));
+    await put('a.proc', pr(1));
+    await reader.tick();
+    await reader.tick();
     assert.equal(got.length, 2);
-    assert.equal(got[1].sessionId, 'b');
-    assert.equal(got[1].state, 'tool');
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('json が新しければ、古い started は消えない', async () => {
-  const dir = await tmpDir();
-  try {
-    const old = new Date(Date.now() - 10 * 3600 * 1000);
-    await fs.writeFile(path.join(dir, 'a.json'), j('a', 'idle', 1));
-    await fs.writeFile(path.join(dir, 'a.started'), '1\n');
-    await fs.utimes(path.join(dir, 'a.started'), old, old);
-    const r = mk(dir, Date.now());
-    const snap = await r.readOnce();
-    assert.deepEqual((await fs.readdir(dir)).sort(), ['a.json', 'a.started']);
-    assert.equal(snap.sessions[0].startedAt, 1000);
-  } finally {
-    await fs.rm(dir, { recursive: true, force: true });
-  }
-});
+    assert.equal(got[1][0].state, 'tool');
+  }));

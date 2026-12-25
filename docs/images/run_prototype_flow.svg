@@ -28,7 +28,7 @@
 <text x="775.0" y="146" font-size="12" text-anchor="middle" fill="#555555">3 節で起動する</text>
 <rect x="910" y="24" width="170" height="96" rx="8" fill="#e8f1fb" stroke="#1f5fa8" stroke-width="1.6"/>
 <text x="995.0" y="57.5" font-size="13" text-anchor="middle" fill="#0b2a4a" font-weight="bold">顔</text>
-<text x="995.0" y="76.5" font-size="13" text-anchor="middle" fill="#0b2a4a">6 枚の SVG を</text>
+<text x="995.0" y="76.5" font-size="13" text-anchor="middle" fill="#0b2a4a">SVG の絵を</text>
 <text x="995.0" y="95.5" font-size="13" text-anchor="middle" fill="#0b2a4a">切り替える</text>
 <text x="995.0" y="146" font-size="12" text-anchor="middle" fill="#555555">6 節で確かめる</text>
 </svg>

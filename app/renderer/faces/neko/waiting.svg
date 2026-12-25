@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ねこ: 判断待ち</title>
+<path d="M30 66 L32 12 L74 38 Z M130 66 L128 12 L86 38 Z" fill="#F5D55C" stroke="#B58F0E" stroke-width="4" stroke-linejoin="round"/>
+<path d="M39 46 L40 27 L56 38 Z M121 46 L120 27 L104 38 Z" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="80" cy="92" rx="60" ry="54" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<path d="M8 88 L30 93 M8 106 L30 104 M152 88 L130 93 M152 106 L130 104" stroke="#4A3B05" stroke-width="3" stroke-linecap="round"/>
+<path d="M75 95 L85 95 L80 101 Z" fill="#4A3B05"/>
+<circle cx="58" cy="80" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="60" cy="78" r="4.5" fill="#4A3B05"/><circle cx="102" cy="80" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="104" cy="78" r="4.5" fill="#4A3B05"/><ellipse cx="80" cy="119" rx="7" ry="6" fill="#4A3B05"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#B58F0E" stroke-width="3"/><path d="M-6 -4 Q-6 -11 0 -11 Q7 -11 7 -5 Q7 -1 2 1 Q0 2 0 5" fill="none" stroke="#4A3B05" stroke-width="4" stroke-linecap="round"/><circle cy="11" r="2.6" fill="#4A3B05"/></g>
+</svg>

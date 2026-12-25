@@ -10,8 +10,28 @@
 # 書くもの: 状態のフォルダ（環境変数 AGENT_AVATAR_STATE_DIR、無ければ /tmp/agent-state-avatar）に
 #   <session_id>.json    ... 状態を 1 行の JSON で（一時ファイルに書いてから mv で置き換える）
 #   <session_id>.started ... 開始の印（UNIX 秒。無いときだけ作る）
-#   end のときは、この 2 つだけを消す。
+#   <session_id>.proc    ... start のとき、Claude Code のプロセスの番号と開始時刻（アプリが、動いているかを
+#                            確かめるため）。親のプロセスをたどって調べる。見つからなければ書かない
+#   end のときは、.json と .started だけを消す。.proc は残し、プロセスが終わった後にアプリが消す
+#   （end の後に別のフックが .json を作り直しても、終わったセッションだと分かるようにするため）。
 # 失敗しても何も出力せず、終了コード 0 で終わる（Claude Code の動作に影響させない）。
+
+# 親のプロセスを Windows の側でたどり、いちばん近い claude.exe の「番号 開始時刻（UNIX ミリ秒）」を出す。
+# 読むのは番号・親の番号・名前・開始時刻だけ（コマンドラインは読まない）
+find_claude() {
+  local ps="${SYSTEMROOT:-}/System32/WindowsPowerShell/v1.0/powershell.exe" win
+  [ -n "${SYSTEMROOT:-}" ] && [ -f "$ps" ] || return 1
+  win=$(cat "/proc/$$/winpid" 2>/dev/null)
+  printf '%s' "$win" | grep -Eq '^[0-9]+$' || return 1
+  "$ps" -NoProfile -NonInteractive -Command "
+    \$id = $win
+    for (\$i = 0; \$i -lt 10 -and \$id; \$i++) {
+      \$p = Get-CimInstance Win32_Process -Filter \"ProcessId=\$id\" -Property ProcessId,ParentProcessId,Name,CreationDate
+      if (-not \$p) { break }
+      if (\$p.Name -eq 'claude.exe') { '{0} {1}' -f \$p.ProcessId, ([DateTimeOffset]\$p.CreationDate).ToUnixTimeMilliseconds(); break }
+      \$id = \$p.ParentProcessId
+    }" </dev/null | tr -d '\r'
+}
 
 main() {
   local arg="${1:-}" state
@@ -27,7 +47,7 @@ main() {
     *) return 0 ;;
   esac
 
-  local input id source resumed dir now tmp
+  local input id source resumed dir now now_ms tmp proc
   input=$(cat)
   id=$(printf '%s' "$input" | grep -o '"session_id"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
     | sed 's/^"session_id"[[:space:]]*:[[:space:]]*"\(.*\)"$/\1/')
@@ -52,12 +72,15 @@ main() {
     source=$(printf '%s' "$input" | grep -o '"source"[[:space:]]*:[[:space:]]*"[^"]*"' | head -n 1 \
       | sed 's/^"source"[[:space:]]*:[[:space:]]*"\(.*\)"$/\1/')
     [ "$source" = resume ] && resumed=true
+    # 会話の圧縮でも SessionStart が起きる。作業の途中のことがあるので、今の状態を変えない
+    [ "$source" = compact ] && [ -f "$dir/$id.json" ] && return 0
   fi
 
   mkdir -p "$dir" 2>/dev/null
   [ -d "$dir" ] || return 0
   chmod 700 "$dir" 2>/dev/null # Git Bash の一部の環境では失敗するので無視する
   now=$(date +%s)
+  now_ms=$(date +%s%3N)
 
   # 開始の印: 無いときだけ作る（noclobber）
   if [ ! -e "$dir/$id.started" ]; then
@@ -69,6 +92,18 @@ main() {
     mv -f "$tmp" "$dir/$id.json" || rm -f "$tmp"
   else
     rm -f "$tmp"
+  fi
+
+  # プロセスを調べるのは約 1 秒かかるので、状態を書いた後に行う
+  if [ "$arg" = start ]; then
+    proc=$(find_claude)
+    printf '%s' "$proc" | grep -Eq '^[0-9]+ [0-9]+$' || return 0
+    tmp=$(mktemp "$dir/.$id.proc.tmp.XXXXXX") || return 0
+    if printf '{"pid":%s,"process_started":%s,"session_started":%s}\n' "${proc% *}" "${proc#* }" "$now_ms" > "$tmp"; then
+      mv -f "$tmp" "$dir/$id.proc" || rm -f "$tmp"
+    else
+      rm -f "$tmp"
+    fi
   fi
   return 0
 }

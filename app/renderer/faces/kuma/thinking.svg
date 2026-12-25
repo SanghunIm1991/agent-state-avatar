@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>くま: 考え中</title>
+<circle cx="34" cy="42" r="20" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<circle cx="126" cy="42" r="20" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<circle cx="34" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="126" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="80" cy="90" r="60" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<ellipse cx="80" cy="113" rx="34" ry="25" fill="#FFFFFF" opacity="0.6"/>
+<ellipse cx="80" cy="97" rx="9" ry="6" fill="#1F2A44"/>
+<circle cx="62" cy="71" r="7" fill="#1F2A44"/><circle cx="106" cy="71" r="7" fill="#1F2A44"/><path d="M70 114 L92 112" fill="none" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#2F5DB3" stroke-width="3"/><g fill="#2F5DB3"><circle cx="-8" r="3"/><circle r="3"/><circle cx="8" r="3"/></g></g>
+</svg>

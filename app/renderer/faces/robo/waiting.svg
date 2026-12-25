@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ロボット: 判断待ち</title>
+<line x1="80" y1="36" x2="80" y2="18" stroke="#B58F0E" stroke-width="5"/>
+<circle cx="80" cy="13" r="8" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<rect x="10" y="74" width="16" height="34" rx="5" fill="#B58F0E"/>
+<rect x="134" y="74" width="16" height="34" rx="5" fill="#B58F0E"/>
+<rect x="24" y="36" width="112" height="108" rx="16" fill="#F5D55C" stroke="#B58F0E" stroke-width="4"/>
+<rect x="36" y="58" width="88" height="70" rx="10" fill="#FFFFFF" opacity="0.45"/>
+<g fill="#B58F0E"><circle cx="36" cy="47" r="3"/><circle cx="124" cy="47" r="3"/><circle cx="36" cy="134" r="3"/><circle cx="124" cy="134" r="3"/></g>
+<circle cx="58" cy="78" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="60" cy="76" r="4.5" fill="#4A3B05"/><circle cx="102" cy="78" r="10" fill="#FFFFFF" stroke="#4A3B05" stroke-width="3"/><circle cx="104" cy="76" r="4.5" fill="#4A3B05"/><ellipse cx="80" cy="117" rx="7" ry="6" fill="#4A3B05"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#B58F0E" stroke-width="3"/><path d="M-6 -4 Q-6 -11 0 -11 Q7 -11 7 -5 Q7 -1 2 1 Q0 2 0 5" fill="none" stroke="#4A3B05" stroke-width="4" stroke-linecap="round"/><circle cy="11" r="2.6" fill="#4A3B05"/></g>
+</svg>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>黒子: 待機</title>
+<path d="M80 8 C40 10 26 46 26 82 C26 112 16 130 8 150 L152 150 C144 130 134 112 134 82 C134 46 120 10 80 8 Z" fill="#26262B" stroke="#8A8A94" stroke-width="3" stroke-linejoin="round"/>
+<path d="M42 50 Q80 40 118 50 L122 126 Q80 136 38 126 Z" fill="#A9B8C6" stroke="#5F7184" stroke-width="4" stroke-linejoin="round"/>
+<path d="M36 44 Q80 32 124 44" fill="none" stroke="#8A8A94" stroke-width="4" stroke-linecap="round"/>
+<circle cx="58" cy="76" r="7" fill="#2B3440"/><circle cx="102" cy="76" r="7" fill="#2B3440"/><path d="M66 112 Q80 119 94 112" fill="none" stroke="#2B3440" stroke-width="5" stroke-linecap="round"/>
+</svg>

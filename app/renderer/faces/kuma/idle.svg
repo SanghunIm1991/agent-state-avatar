@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>くま: 待機</title>
+<circle cx="34" cy="42" r="20" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<circle cx="126" cy="42" r="20" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<circle cx="34" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="126" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="80" cy="90" r="60" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<ellipse cx="80" cy="113" rx="34" ry="25" fill="#FFFFFF" opacity="0.6"/>
+<ellipse cx="80" cy="97" rx="9" ry="6" fill="#2B3440"/>
+<circle cx="58" cy="76" r="7" fill="#2B3440"/><circle cx="102" cy="76" r="7" fill="#2B3440"/><path d="M66 112 Q80 119 94 112" fill="none" stroke="#2B3440" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ロボット: 失敗</title>
+<line x1="80" y1="36" x2="80" y2="18" stroke="#A32B2B" stroke-width="5"/>
+<circle cx="80" cy="13" r="8" fill="#E27A7A" stroke="#A32B2B" stroke-width="4"/>
+<rect x="10" y="74" width="16" height="34" rx="5" fill="#A32B2B"/>
+<rect x="134" y="74" width="16" height="34" rx="5" fill="#A32B2B"/>
+<rect x="24" y="36" width="112" height="108" rx="16" fill="#E27A7A" stroke="#A32B2B" stroke-width="4"/>
+<rect x="36" y="58" width="88" height="70" rx="10" fill="#FFFFFF" opacity="0.45"/>
+<g fill="#A32B2B"><circle cx="36" cy="47" r="3"/><circle cx="124" cy="47" r="3"/><circle cx="36" cy="134" r="3"/><circle cx="124" cy="134" r="3"/></g>
+<path d="M49 70 L66 86 M66 70 L49 86 M94 70 L111 86 M111 70 L94 86" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/><path d="M66 120 Q80 109 94 120" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>うさぎ: 考え中</title>
+<ellipse cx="57" cy="40" rx="14" ry="37" transform="rotate(-6 57 40)" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<ellipse cx="103" cy="40" rx="14" ry="37" transform="rotate(6 103 40)" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<ellipse cx="57" cy="40" rx="6" ry="25" transform="rotate(-6 57 40)" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="103" cy="40" rx="6" ry="25" transform="rotate(6 103 40)" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="80" cy="106" rx="55" ry="47" fill="#7FA8F0" stroke="#2F5DB3" stroke-width="4"/>
+<ellipse cx="80" cy="107" rx="5" ry="3.5" fill="#1F2A44"/>
+<circle cx="62" cy="87" r="7" fill="#1F2A44"/><circle cx="106" cy="87" r="7" fill="#1F2A44"/><path d="M70 130 L92 128" fill="none" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/>
+<g transform="translate(134 134)"><circle r="18" fill="#FFFFFF" stroke="#2F5DB3" stroke-width="3"/><g fill="#2F5DB3"><circle cx="-8" r="3"/><circle r="3"/><circle cx="8" r="3"/></g></g>
+</svg>

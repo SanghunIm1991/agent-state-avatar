@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>動いている Claude Code はありません</title>
+<circle cx="76" cy="90" r="56" fill="#F1F2F4" stroke="#A7ACB3" stroke-width="4"/>
+<path d="M44 86 Q55 95 66 86 M86 86 Q97 95 108 86" fill="none" stroke="#6B7078" stroke-width="5" stroke-linecap="round"/>
+<ellipse cx="76" cy="112" rx="6" ry="5" fill="#6B7078"/>
+<path d="M112 34 H128 L112 52 H128 M136 10 H148 L136 24 H148" fill="none" stroke="#6B7078" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

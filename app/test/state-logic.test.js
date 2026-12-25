@@ -35,39 +35,54 @@ test('effectiveState: 完了の 60 秒の境界', () => {
   assert.equal(L.effectiveState(e, 1000 + 60000, 60000), 'idle');
   assert.equal(L.effectiveState({ state: 'failed', time: 0 }, 10 ** 9, 60000), 'failed');
 });
-test('selectSession', () => {
-  const s = [
-    { sessionId: 'b', startedAt: 10 },
-    { sessionId: 'a', startedAt: 20 },
-    { sessionId: 'c', startedAt: 10 },
-    { sessionId: 'n', startedAt: null },
-  ];
-  assert.equal(L.selectSession(s, 'a').sessionId, 'a');
-  assert.equal(L.selectSession(s, 'gone').sessionId, 'b'); // pinned が消えた: 最も早い、同じなら辞書順
-  assert.equal(L.selectSession(s, null).sessionId, 'b');
-  assert.equal(L.selectSession([], null), null);
-  assert.equal(L.selectSession([{ sessionId: 'x', startedAt: null }, { sessionId: 'a', startedAt: null }], null).sessionId, 'a');
-  assert.equal(L.selectSession([{ sessionId: 'x', startedAt: null }, { sessionId: 'z', startedAt: 5 }], null).sessionId, 'z');
-});
 test('findStale: 境界', () => {
   const f = [{ name: 'a', mtimeMs: 0 }, { name: 'b', mtimeMs: 100 }];
   assert.deepEqual(L.findStale(f, 100, 100), ['a']);
   assert.deepEqual(L.findStale(f, 99, 100), []);
 });
-test('buildSnapshot', () => {
-  assert.deepEqual(L.buildSnapshot([], {}, null, 0, 60000), { state: 'idle', sessionId: null, sessions: [] });
-  const entries = [
-    { sessionId: 'a', state: 'done', time: 0, resumed: false },
-    { sessionId: 'b', state: 'tool', time: 0, resumed: false },
-  ];
-  const snap = L.buildSnapshot(entries, { a: 5000, b: 1000 }, null, 60000, 60000);
-  assert.equal(snap.sessionId, 'b');
-  assert.equal(snap.state, 'tool');
-  assert.equal(snap.sessions.find((s) => s.sessionId === 'a').state, 'idle');
-  const pinned = L.buildSnapshot(entries, { a: 5000, b: 1000 }, 'a', 60000, 60000);
-  assert.equal(pinned.sessionId, 'a');
-  assert.equal(pinned.sessions.find((s) => s.sessionId === 'b').startedAt, 1000);
-  assert.equal(L.buildSnapshot(entries, {}, null, 0, 60000).sessions[0].startedAt, null);
+test('parseProcText', () => {
+  const p = (o) => L.parseProcText(JSON.stringify({ pid: 12, process_started: 1000, session_started: 2000, ...o }));
+  assert.deepEqual(p({}), { pid: 12, processStarted: 1000, sessionStarted: 2000 });
+  for (const bad of [{ pid: 0 }, { pid: -1 }, { pid: '12' }, { pid: 1.5 }, { process_started: null }, { session_started: 'x' }]) {
+    assert.equal(p(bad), null);
+  }
+  for (const text of ['', 'null', '[]', '{oops']) assert.equal(L.parseProcText(text), null);
+});
+
+const E = (sessionId, state, time = 0) => ({ sessionId, state, time, resumed: false });
+const P = (sessionId, pid, sessionStarted, alive = true) => ({ sessionId, pid, processStarted: pid * 10, sessionStarted, alive });
+const build = (o) => L.buildAvatars({ entries: [], nowMs: 100000, doneToIdleMs: 60000, graceMs: 5000, ...o });
+
+test('buildAvatars: 動いているプロセスの数だけ、起動の早い順に出す', () => {
+  const got = build({
+    entries: [E('a', 'tool'), E('b', 'waiting'), E('dead', 'thinking')],
+    procs: [P('b', 2, 50), P('a', 1, 60), P('dead', 3, 70, false)],
+  });
+  assert.deepEqual(got, [
+    { key: 'p1-10', sessionId: 'a', state: 'tool', startedAt: 10 },
+    { key: 'p2-20', sessionId: 'b', state: 'waiting', startedAt: 20 },
+  ]);
+  assert.deepEqual(build({}), []);
+});
+test('buildAvatars: 同じプロセスの古いセッションは出さず、key は変わらない', () => {
+  const entries = [E('old', 'thinking'), E('new', 'tool')];
+  const before = build({ entries: [entries[0]], procs: [P('old', 1, 50)] });
+  const after = build({ entries, procs: [P('old', 1, 50), P('new', 1, 60)] });
+  assert.equal(after.length, 1);
+  assert.equal(after[0].sessionId, 'new');
+  assert.equal(after[0].state, 'tool');
+  assert.equal(after[0].key, before[0].key);
+});
+test('buildAvatars: 動いていて状態のファイルが無ければ待機、完了は時間で待機', () => {
+  assert.equal(build({ procs: [P('a', 1, 50)] })[0].state, 'idle');
+  assert.equal(build({ entries: [E('a', 'done', 0)], procs: [P('a', 1, 50)] })[0].state, 'idle');
+  assert.equal(build({ entries: [E('a', 'done', 50000)], procs: [P('a', 1, 50)] })[0].state, 'done');
+});
+test('buildAvatars: プロセスの記録が無いものは、猶予のあとに出す', () => {
+  const entries = [E('a', 'tool', 99999)];
+  assert.deepEqual(build({ entries, startedMap: { a: 95001 } }), []);
+  assert.deepEqual(build({ entries, startedMap: { a: 95000 } }), [{ key: 'sa', sessionId: 'a', state: 'tool', startedAt: 95000 }]);
+  assert.deepEqual(build({ entries }), []); // 印も無ければ、書いた時刻で数える
 });
 test('findStale: 開始の印は json に合わせて判定する', () => {
   const now = 1000;

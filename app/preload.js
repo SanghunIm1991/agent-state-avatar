@@ -3,9 +3,9 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('avatar', {
-  onState(cb) {
+  onView(cb) {
     if (typeof cb !== 'function') return;
-    ipcRenderer.on('avatar:state', (_event, snapshot) => cb(snapshot));
+    ipcRenderer.on('avatar:view', (_event, view) => cb(view));
   },
   setIgnoreMouse(v) {
     ipcRenderer.send('avatar:set-ignore-mouse', v === true);

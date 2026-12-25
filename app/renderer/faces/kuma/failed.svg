@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>くま: 失敗</title>
+<circle cx="34" cy="42" r="20" fill="#E27A7A" stroke="#A32B2B" stroke-width="4"/>
+<circle cx="126" cy="42" r="20" fill="#E27A7A" stroke="#A32B2B" stroke-width="4"/>
+<circle cx="34" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="126" cy="42" r="9" fill="#FFFFFF" opacity="0.55"/>
+<circle cx="80" cy="90" r="60" fill="#E27A7A" stroke="#A32B2B" stroke-width="4"/>
+<ellipse cx="80" cy="113" rx="34" ry="25" fill="#FFFFFF" opacity="0.6"/>
+<ellipse cx="80" cy="97" rx="9" ry="6" fill="#3B1010"/>
+<path d="M49 68 L66 84 M66 68 L49 84 M94 68 L111 84 M111 68 L94 84" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/><path d="M66 118 Q80 107 94 118" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/>
+</svg>

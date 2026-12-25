@@ -1,17 +1,25 @@
 'use strict';
-// 画面側: 状態を受けて顔の絵を替える。クリックの通過・ドラッグ・右クリックのメニューを扱う。
+// 画面側: キャラクターと状態を受けて顔の絵を替える。クリックの通過・ドラッグ・右クリックのメニューを扱う。
 
 const FACES = {
   idle: '待機', thinking: '考え中', tool: 'ツール実行中', waiting: '判断待ち', done: '完了', failed: '失敗',
 };
+const CHARACTERS = ['neko', 'usagi', 'kuma', 'robo', 'kuroko'];
 
 const face = document.getElementById('face');
 // 当たり判定は、顔の円に絞った透明な要素（#hit）が受け持つ。絵（#face）はイベントを受けない
 const hit = document.getElementById('hit');
 
-window.avatar.onState((snap) => {
-  const state = snap && Object.prototype.hasOwnProperty.call(FACES, snap.state) ? snap.state : 'idle';
-  face.src = `faces/${state}.svg`;
+window.avatar.onView((view) => {
+  if (!view) return;
+  if (view.character === 'sleep') {
+    face.src = 'faces/sleep.svg';
+    face.alt = '動いている Claude Code はありません';
+    return;
+  }
+  const state = Object.prototype.hasOwnProperty.call(FACES, view.state) ? view.state : 'idle';
+  const character = CHARACTERS.includes(view.character) ? view.character : 'kuroko';
+  face.src = `faces/${character}/${state}.svg`;
   face.alt = FACES[state];
 });
 

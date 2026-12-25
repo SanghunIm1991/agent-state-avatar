@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ねこ: 待機</title>
+<path d="M30 66 L32 12 L74 38 Z M130 66 L128 12 L86 38 Z" fill="#A9B8C6" stroke="#5F7184" stroke-width="4" stroke-linejoin="round"/>
+<path d="M39 46 L40 27 L56 38 Z M121 46 L120 27 L104 38 Z" fill="#FFFFFF" opacity="0.55"/>
+<ellipse cx="80" cy="92" rx="60" ry="54" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<path d="M8 88 L30 93 M8 106 L30 104 M152 88 L130 93 M152 106 L130 104" stroke="#2B3440" stroke-width="3" stroke-linecap="round"/>
+<path d="M75 95 L85 95 L80 101 Z" fill="#2B3440"/>
+<circle cx="58" cy="80" r="7" fill="#2B3440"/><circle cx="102" cy="80" r="7" fill="#2B3440"/><path d="M66 116 Q80 123 94 116" fill="none" stroke="#2B3440" stroke-width="5" stroke-linecap="round"/>
+</svg>

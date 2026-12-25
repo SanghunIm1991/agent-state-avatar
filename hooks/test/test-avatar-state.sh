@@ -74,6 +74,19 @@ check "start+startup で false" $(has "$D/r2.json" '"resumed":false' && echo 0 |
 run thinking '{"session_id":"r3","source":"resume"}'
 check "thinking に resume が混ざっても false" $(has "$D/r3.json" '"resumed":false' && echo 0 || echo 1)
 
+# プロセスの記録（.proc）: Claude Code の中で実行したときだけ書かれる。書かれたら決まった形であること
+P="$D/r2.proc"
+check "proc: 無いか、決まった形の 1 行" $([ ! -e "$P" ] || grep -Eq '^\{"pid":[0-9]+,"process_started":[0-9]{13},"session_started":[0-9]{13}\}$' "$P" && echo 0 || echo 1)
+check "proc: start 以外では作らない" $([ ! -e "$D/r3.proc" ] && echo 0 || echo 1)
+[ -e "$P" ] && echo "（claude.exe が見つかり、.proc の形を確かめた）" || echo "（claude.exe の外で実行したので、.proc は書かれなかった）"
+
+# 会話の圧縮では、今の状態を変えない
+run tool '{"session_id":"k1"}'
+run start '{"session_id":"k1","source":"compact"}'
+check "start+compact で状態が変わらない" $(has "$D/k1.json" '"state":"tool"' && echo 0 || echo 1)
+run start '{"session_id":"k2","source":"compact"}'
+check "start+compact でも、状態が無ければ書く" $(has "$D/k2.json" '"state":"idle"' && echo 0 || echo 1)
+
 run interrupted '{"session_id":"r4","source":"user","reason":"stop"}'
 check "interrupted で false" $(has "$D/r4.json" '"resumed":false' && echo 0 || echo 1)
 
@@ -82,9 +95,11 @@ reset
 run thinking '{"session_id":"e1"}'
 run thinking '{"session_id":"e2"}'
 echo x > "$D/other.txt"
+echo p > "$D/e1.proc"
 run end '{"session_id":"e1"}'
 check "end で json が消える" $([ ! -e "$D/e1.json" ] && echo 0 || echo 1)
 check "end で started が消える" $([ ! -e "$D/e1.started" ] && echo 0 || echo 1)
+check "end で proc は残る" $([ -f "$D/e1.proc" ] && echo 0 || echo 1)
 check "ほかのセッションが残る" $([ -f "$D/e2.json" ] && [ -f "$D/e2.started" ] && echo 0 || echo 1)
 check "無関係のファイルが残る" $([ -f "$D/other.txt" ] && echo 0 || echo 1)
 check "end: 出力が空・終了コード 0" $([ -z "$OUT" ] && [ "$RC" -eq 0 ] && echo 0 || echo 1)

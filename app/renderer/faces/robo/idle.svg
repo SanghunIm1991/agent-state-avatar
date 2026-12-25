@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>ロボット: 待機</title>
+<line x1="80" y1="36" x2="80" y2="18" stroke="#5F7184" stroke-width="5"/>
+<circle cx="80" cy="13" r="8" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<rect x="10" y="74" width="16" height="34" rx="5" fill="#5F7184"/>
+<rect x="134" y="74" width="16" height="34" rx="5" fill="#5F7184"/>
+<rect x="24" y="36" width="112" height="108" rx="16" fill="#A9B8C6" stroke="#5F7184" stroke-width="4"/>
+<rect x="36" y="58" width="88" height="70" rx="10" fill="#FFFFFF" opacity="0.45"/>
+<g fill="#5F7184"><circle cx="36" cy="47" r="3"/><circle cx="124" cy="47" r="3"/><circle cx="36" cy="134" r="3"/><circle cx="124" cy="134" r="3"/></g>
+<circle cx="58" cy="78" r="7" fill="#2B3440"/><circle cx="102" cy="78" r="7" fill="#2B3440"/><path d="M66 114 Q80 121 94 114" fill="none" stroke="#2B3440" stroke-width="5" stroke-linecap="round"/>
+</svg>

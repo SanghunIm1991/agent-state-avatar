@@ -1,18 +1,18 @@
 'use strict';
-// 状態のファイルを読む受け口（fs を使うのはここだけ）。
-// 一定の間隔でフォルダを読み、前回と中身が変わったときだけ onSnapshot を呼ぶ。
+// 状態のファイルを読む受け口（状態のフォルダに fs で触るのはここだけ）。
+// 一定の間隔でフォルダを読み、前回と中身が変わったときだけ onAvatars を呼ぶ。
 // 後で fs.watch に替えるときは、間隔で読む部分（schedule）だけを差し替える。
 
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const logic = require('./state-logic');
 
-const JSON_RE = logic.JSON_FILE_RE;
-const STARTED_RE = logic.STARTED_FILE_RE;
-const TMP_RE = logic.TMP_FILE_RE;
+const { JSON_FILE_RE, STARTED_FILE_RE, PROC_FILE_RE, TMP_FILE_RE } = logic;
 
-function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot, now = Date.now }) {
-  let pinned = null;
+// isAlive(proc) -> boolean: proc は { pid, processStarted }。process-check.js のもの（テストでは差し替える）
+function createStateReader({
+  dir, intervalMs, doneToIdleMs, staleMs, graceMs, deadCleanupMs, isAlive, onAvatars, now = Date.now,
+}) {
   let timer = null;
   let last = null;
   let busy = false;
@@ -25,20 +25,20 @@ function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot,
     }
   }
 
-  // 1 回の読み。スナップショットを返す（フォルダが無ければ空のスナップショット）
+  // 1 回の読み。アバターの配列を返す（フォルダが無ければ空）
   async function readOnce() {
     const nowMs = now();
     let names;
     try {
       names = await fs.readdir(dir);
     } catch {
-      return logic.buildSnapshot([], {}, pinned, nowMs, doneToIdleMs);
+      return [];
     }
 
-    // 古いファイルを消す（フォルダ直下の、決まった形の名前のものだけ）
+    // 決まった形の名前のものだけを扱う
     const files = [];
     for (const name of names) {
-      if (!(JSON_RE.test(name) || STARTED_RE.test(name) || TMP_RE.test(name))) continue;
+      if (![JSON_FILE_RE, STARTED_FILE_RE, PROC_FILE_RE, TMP_FILE_RE].some((re) => re.test(name))) continue;
       try {
         const st = await fs.stat(path.join(dir, name));
         if (st.isFile()) files.push({ name, mtimeMs: st.mtimeMs });
@@ -46,61 +46,82 @@ function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot,
         // 読む間に消えた
       }
     }
-    // 消すのは、古いもののうち、中身も確かめて、このアプリのファイルと分かったもの。
-    // 書き込みの途中で残った一時ファイルは、決まった形の名前だけで判断する
-    const stale = new Set();
-    for (const name of logic.findStale(files, nowMs, staleMs)) {
-      let ok = false;
+
+    // 中身まで確かめて、このアプリのファイルと分かったものだけを own に入れる（消してよいのは own だけ）
+    const entries = [];
+    const startedMap = {};
+    const procs = [];
+    const own = new Set();
+    for (const { name } of files) {
       let m;
-      if (TMP_RE.test(name)) {
-        ok = true;
-      } else if ((m = JSON_RE.exec(name))) {
-        const text = await readText(name);
-        const entry = text == null ? null : logic.parseStateText(text);
-        ok = entry !== null && entry.sessionId === m[1];
-      } else if (STARTED_RE.test(name)) {
-        const text = await readText(name);
-        ok = text != null && logic.parseStartedText(text) !== null;
+      if (TMP_FILE_RE.test(name)) {
+        own.add(name); // 書き込みの途中で残ったものは、決まった形の名前だけで判断する
+        continue;
       }
-      if (!ok) continue;
-      try {
-        await fs.unlink(path.join(dir, name));
-        stale.add(name);
-      } catch {
-        // 無視
+      const text = await readText(name);
+      if (text == null) continue;
+      if ((m = JSON_FILE_RE.exec(name))) {
+        const entry = logic.parseStateText(text);
+        if (entry && entry.sessionId === m[1]) {
+          entries.push(entry);
+          own.add(name);
+        }
+      } else if ((m = STARTED_FILE_RE.exec(name))) {
+        const t = logic.parseStartedText(text);
+        if (t != null) {
+          startedMap[m[1]] = t;
+          own.add(name);
+        }
+      } else if ((m = PROC_FILE_RE.exec(name))) {
+        const p = logic.parseProcText(text);
+        if (p) {
+          procs.push({ sessionId: m[1], ...p, alive: isAlive(p) });
+          own.add(name);
+        }
       }
     }
 
-    const entries = [];
-    const startedMap = {};
-    for (const { name } of files) {
-      if (stale.has(name)) continue;
-      let m = JSON_RE.exec(name);
-      if (m) {
-        const text = await readText(name);
-        const entry = text == null ? null : logic.parseStateText(text);
-        if (entry && entry.sessionId === m[1]) entries.push(entry);
-        continue;
-      }
-      m = STARTED_RE.exec(name);
-      if (m) {
-        const text = await readText(name);
-        const t = text == null ? null : logic.parseStartedText(text);
-        if (t != null) startedMap[m[1]] = t;
+    // 片付け
+    // - プロセスの記録があるセッション: 動いていれば何時間でも残す。終わっていれば、最後の書き込みから
+    //   deadCleanupMs 待って消す（別のプロセスで再開した直後の、記録を書き直す前のファイルを消さないため）
+    // - 記録が無いもの: staleMs のあいだ更新が無ければ消す
+    const mtime = new Map(files.map((f) => [f.name, f.mtimeMs]));
+    const procIds = new Set(procs.map((p) => p.sessionId));
+    const doomed = new Set();
+    for (const p of procs) {
+      if (p.alive) continue;
+      const mine = ['json', 'started', 'proc'].map((x) => `${p.sessionId}.${x}`).filter((n) => mtime.has(n));
+      if (mine.every((n) => nowMs - mtime.get(n) >= deadCleanupMs)) mine.forEach((n) => doomed.add(n));
+    }
+    const noProc = files.filter(({ name }) => {
+      const m = JSON_FILE_RE.exec(name) || STARTED_FILE_RE.exec(name) || PROC_FILE_RE.exec(name);
+      return !(m && procIds.has(m[1]));
+    });
+    for (const name of logic.findStale(noProc, nowMs, staleMs)) doomed.add(name);
+    for (const name of doomed) {
+      if (!own.has(name)) continue;
+      try {
+        await fs.unlink(path.join(dir, name));
+      } catch {
+        // 無視（次の読みでもう一度試す）
       }
     }
-    return logic.buildSnapshot(entries, startedMap, pinned, nowMs, doneToIdleMs);
+
+    return logic.buildAvatars({
+      entries: entries.filter((e) => !doomed.has(`${e.sessionId}.json`)),
+      startedMap, procs, nowMs, doneToIdleMs, graceMs,
+    });
   }
 
   async function tick() {
     if (busy) return;
     busy = true;
     try {
-      const snap = await readOnce();
-      const key = JSON.stringify(snap);
+      const avatars = await readOnce();
+      const key = JSON.stringify(avatars);
       if (key !== last) {
         last = key;
-        onSnapshot(snap);
+        onAvatars(avatars);
       }
     } finally {
       busy = false;
@@ -126,11 +147,6 @@ function createStateReader({ dir, intervalMs, doneToIdleMs, staleMs, onSnapshot,
     },
     stop() {
       unschedule();
-    },
-    setPinned(id) {
-      pinned = id == null ? null : id;
-      last = null; // 次の読みで必ず送る
-      tick().catch(() => {});
     },
     readOnce,
     tick,

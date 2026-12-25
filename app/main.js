@@ -1,5 +1,5 @@
 'use strict';
-// Electron の main プロセス: 透明で枠なしの小さなウィンドウに顔を表示する。
+// Electron の main プロセス: 動いている Claude Code ごとに、透明で枠なしの小さなウィンドウを 1 つ開き、顔を表示する。
 // 状態は state-reader（ファイルの受け口）から受け取り、画面（renderer）へ送る。外部へは通信しない。
 
 const { app, BrowserWindow, Menu, ipcMain, screen } = require('electron');
@@ -7,107 +7,78 @@ const fs = require('node:fs');
 const path = require('node:path');
 const config = require('./src/config');
 const { createStateReader } = require('./src/state-reader');
+const { createProcessChecker } = require('./src/process-check');
+const A = require('./src/avatar-logic');
 
-let win = null;
-let reader = null;
-let lastSnapshot = { state: 'idle', sessionId: null, sessions: [] };
-let pinnedId = null;
-let drag = null;
+const SIZE = config.WINDOW_SIZE;
+const SLEEP = 'sleep'; // Claude Code が 1 つも動いていないときに出す、眠った顔
 
 const STATE_LABEL = {
   idle: '待機', thinking: '考え中', tool: 'ツール実行中', waiting: '判断待ち', done: '完了', failed: '失敗',
 };
 
-function stateFile() {
-  return path.join(app.getPath('userData'), 'window-state.json');
-}
+const windows = new Map(); // key -> { win, view: { character, state }, info, drag }
+let assigned = new Map(); // key -> { sessionId, character }
+let positions = {}; // キャラクターの id -> { x, y }
+let reader = null;
+let quitting = false;
 
-function isOnScreen(x, y) {
-  if (!Number.isFinite(x) || !Number.isFinite(y)) return false;
-  const rect = { x: Math.round(x), y: Math.round(y), width: config.WINDOW_WIDTH, height: config.WINDOW_HEIGHT };
-  const d = screen.getDisplayMatching(rect);
-  const a = d.workArea;
-  // 顔の中心が作業領域に入っていること
-  const cx = rect.x + rect.width / 2;
-  const cy = rect.y + rect.height / 2;
-  return cx >= a.x && cx < a.x + a.width && cy >= a.y && cy < a.y + a.height;
-}
+// ---- 位置
 
-function loadPosition() {
+const positionFile = () => path.join(app.getPath('userData'), 'window-state.json');
+
+function loadPositions() {
   try {
-    const s = JSON.parse(fs.readFileSync(stateFile(), 'utf8'));
-    if (s && isOnScreen(s.x, s.y)) return { x: Math.round(s.x), y: Math.round(s.y) };
+    return A.parsePositions(fs.readFileSync(positionFile(), 'utf8'));
   } catch {
-    // 無い・壊れている: 既定の位置
+    return {}; // 無い: 既定の位置
   }
-  return null;
 }
 
-function savePosition() {
-  if (!win || win.isDestroyed()) return;
-  const [x, y] = win.getPosition();
+function rememberPosition(item) {
+  if (item.win.isDestroyed()) return;
+  const [x, y] = item.win.getPosition();
+  positions[item.view.character] = { x, y };
+}
+
+function savePositions() {
   try {
     fs.mkdirSync(app.getPath('userData'), { recursive: true });
-    fs.writeFileSync(stateFile(), JSON.stringify({ x, y }));
+    fs.writeFileSync(positionFile(), JSON.stringify({ positions }));
   } catch {
     // 保存できなくても動作には影響させない
   }
 }
 
-function defaultPosition() {
-  const a = screen.getPrimaryDisplay().workArea;
-  return { x: a.x + a.width - config.WINDOW_WIDTH - 24, y: a.y + a.height - config.WINDOW_HEIGHT - 24 };
+function isOnScreen({ x, y }) {
+  const a = screen.getDisplayMatching({ x, y, width: SIZE, height: SIZE }).workArea;
+  // 顔の中心が作業領域に入っていること
+  const cx = x + SIZE / 2;
+  const cy = y + SIZE / 2;
+  return cx >= a.x && cx < a.x + a.width && cy >= a.y && cy < a.y + a.height;
 }
 
-function isOwn(event) {
-  return win && !win.isDestroyed() && event.sender === win.webContents;
-}
-const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+// ---- ウィンドウ
 
-function showMenu() {
-  const snap = lastSnapshot;
-  const hhmm = (ms) => {
-    if (ms == null) return '--:--';
-    const d = new Date(ms);
-    return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
-  };
-  const items = [{ label: '表示するセッション', enabled: false }];
-  if (snap.sessions.length === 0) {
-    items.push({ label: 'セッションはありません', enabled: false });
-  } else {
-    const pinnedExists = snap.sessions.some((s) => s.sessionId === pinnedId);
-    for (const s of snap.sessions) {
-      items.push({
-        label: `${s.sessionId.slice(0, 8)}  ${STATE_LABEL[s.state] || s.state}  ${hhmm(s.startedAt)}`,
-        type: 'radio',
-        checked: pinnedExists && s.sessionId === pinnedId,
-        click: () => {
-          pinnedId = s.sessionId;
-          reader.setPinned(pinnedId);
-        },
-      });
-    }
-    items.push({
-      label: '自動（最も先に立ち上げたもの）',
-      type: 'radio',
-      checked: !pinnedExists,
-      click: () => {
-        pinnedId = null;
-        reader.setPinned(null);
-      },
-    });
-  }
-  items.push({ type: 'separator' }, { label: '終了', click: () => app.quit() });
-  Menu.buildFromTemplate(items).popup({ window: win });
+function send(item) {
+  if (!item.win.isDestroyed()) item.win.webContents.send('avatar:view', item.view);
 }
 
-function createWindow() {
-  const pos = loadPosition() || defaultPosition();
-  win = new BrowserWindow({
-    width: config.WINDOW_WIDTH,
-    height: config.WINDOW_HEIGHT,
+function openWindow(key, view, info) {
+  const saved = positions[view.character];
+  const occupied = [...windows.values()].map(({ win }) => {
+    const [x, y] = win.getPosition();
+    return { x, y };
+  });
+  const pos = A.choosePosition(
+    saved && isOnScreen(saved) ? saved : null, occupied, screen.getPrimaryDisplay().workArea, SIZE
+  );
+  const win = new BrowserWindow({
+    width: SIZE,
+    height: SIZE,
     x: pos.x,
     y: pos.y,
+    show: false, // 作業中のウィンドウから入力を奪わないよう、下の showInactive で出す
     transparent: true,
     frame: false,
     alwaysOnTop: true,
@@ -121,61 +92,167 @@ function createWindow() {
       sandbox: true,
     },
   });
-
+  const item = { win, view, info, drag: null };
+  windows.set(key, item);
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
   win.webContents.on('will-navigate', (e) => e.preventDefault());
+  win.webContents.on('did-finish-load', () => {
+    send(item);
+    win.showInactive();
+  });
+  // アプリが閉じるときは destroy を使うので、close が来るのは利用者が閉じたとき（Alt+F4 など）
+  win.on('close', () => {
+    if (!quitting) app.quit();
+  });
   win.loadFile(path.join(__dirname, 'renderer', 'index.html'));
-  win.webContents.on('did-finish-load', () => win.webContents.send('avatar:state', lastSnapshot));
-  win.on('closed', () => {
-    win = null;
+}
+
+function render(avatars) {
+  if (quitting) return;
+  const before = assigned;
+  assigned = A.assignCharacters(before, avatars);
+  const wanted = avatars.map((a) => ({
+    key: a.key, info: a, view: { character: assigned.get(a.key).character, state: a.state },
+  }));
+  if (wanted.length === 0) wanted.push({ key: SLEEP, info: null, view: { character: SLEEP, state: 'idle' } });
+
+  // 同じセッションの key が変わっただけなら、ウィンドウを引き継ぐ
+  const keys = new Set(wanted.map((w) => w.key));
+  for (const w of wanted) {
+    if (windows.has(w.key) || !w.info) continue;
+    for (const [k, item] of windows) {
+      if (!keys.has(k) && item.info && item.info.sessionId === w.info.sessionId) {
+        windows.delete(k);
+        windows.set(w.key, item);
+        break;
+      }
+    }
+  }
+
+  // 先に要らないものを一覧から外し（空いた場所を使えるように）、新しいものを開いてから閉じる
+  // （ウィンドウが 0 個になる瞬間があると、アプリが終わるため）
+  const closing = [];
+  for (const [k, item] of windows) {
+    if (keys.has(k)) continue;
+    windows.delete(k);
+    closing.push(item);
+  }
+  for (const w of wanted) {
+    const item = windows.get(w.key);
+    if (!item) {
+      openWindow(w.key, w.view, w.info);
+      continue;
+    }
+    const changed = item.view.character !== w.view.character || item.view.state !== w.view.state;
+    item.view = w.view;
+    item.info = w.info;
+    if (changed) send(item);
+  }
+  for (const item of closing) item.win.destroy();
+}
+
+function changeCharacter(key, character) {
+  for (const k of A.swapCharacter(assigned, key, character)) {
+    const item = windows.get(k);
+    if (!item) continue;
+    item.view = { ...item.view, character: assigned.get(k).character };
+    rememberPosition(item); // 位置は変えず、新しいキャラクターの位置として覚える
+    send(item);
+  }
+  savePositions();
+}
+
+// ---- メニュー
+
+function showMenu(item) {
+  const key = [...windows].find(([, v]) => v === item)[0];
+  const items = [];
+  if (!item.info) {
+    items.push({ label: '動いている Claude Code はありません', enabled: false });
+  } else {
+    const d = item.info.startedAt == null ? null : new Date(item.info.startedAt);
+    const hhmm = d ? `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` : '--:--';
+    items.push(
+      { label: `${STATE_LABEL[item.info.state]}  起動 ${hhmm}  ID ${item.info.sessionId.slice(0, 8)}`, enabled: false },
+      { type: 'separator' },
+      { label: `キャラクター（今は${A.labelOf(item.view.character)}）`, enabled: false }
+    );
+    const used = new Set([...assigned.values()].map((v) => v.character));
+    for (const c of A.CHARACTERS) {
+      const mine = c.id === item.view.character;
+      items.push({
+        label: !mine && used.has(c.id) ? `${c.label}（使用中。交換する）` : c.label,
+        type: 'checkbox',
+        checked: mine,
+        click: () => changeCharacter(key, c.id),
+      });
+    }
+  }
+  items.push({ type: 'separator' }, { label: '終了（すべてのアバターを閉じる）', click: () => app.quit() });
+  Menu.buildFromTemplate(items).popup({ window: item.win });
+}
+
+// ---- 画面からの連絡（自分が開いたウィンドウからのものだけを受ける）
+
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
+function on(channel, fn) {
+  ipcMain.on(channel, (event, ...args) => {
+    for (const item of windows.values()) {
+      if (!item.win.isDestroyed() && event.sender === item.win.webContents) return fn(item, ...args);
+    }
+  });
+}
+on('avatar:set-ignore-mouse', (item, v) => {
+  if (typeof v === 'boolean') item.win.setIgnoreMouseEvents(v, { forward: true });
+});
+on('avatar:drag-start', (item, x, y) => {
+  if (!isNum(x) || !isNum(y)) return;
+  const [wx, wy] = item.win.getPosition();
+  item.drag = { px: x, py: y, wx, wy };
+});
+on('avatar:drag-move', (item, x, y) => {
+  if (!item.drag || !isNum(x) || !isNum(y)) return;
+  item.win.setBounds({
+    x: Math.round(item.drag.wx + (x - item.drag.px)),
+    y: Math.round(item.drag.wy + (y - item.drag.py)),
+    width: SIZE,
+    height: SIZE,
+  });
+});
+on('avatar:drag-end', (item) => {
+  item.drag = null;
+  rememberPosition(item);
+  savePositions();
+});
+on('avatar:show-menu', (item) => showMenu(item));
+
+// ---- 起動と終了
+
+// 2 つめの起動は、位置の保存先が重なるので、何もせずに終わる
+if (!app.requestSingleInstanceLock()) {
+  console.log('[avatar] すでに起動しています');
+  app.quit();
+} else {
+  app.whenReady().then(() => {
+    console.log(`[avatar] 状態のフォルダ: ${config.STATE_DIR}`);
+    positions = loadPositions();
+    const checker = createProcessChecker();
+    reader = createStateReader({
+      dir: config.STATE_DIR,
+      intervalMs: config.POLL_INTERVAL_MS,
+      doneToIdleMs: config.DONE_TO_IDLE_MS,
+      staleMs: config.STALE_MS,
+      graceMs: config.NO_PROC_GRACE_MS,
+      deadCleanupMs: config.DEAD_CLEANUP_MS,
+      isAlive: checker.isAlive,
+      onAvatars: render,
+    });
+    reader.start();
   });
 }
 
-ipcMain.on('avatar:set-ignore-mouse', (event, v) => {
-  if (!isOwn(event) || typeof v !== 'boolean') return;
-  win.setIgnoreMouseEvents(v, { forward: true });
-});
-ipcMain.on('avatar:drag-start', (event, x, y) => {
-  if (!isOwn(event) || !isNum(x) || !isNum(y)) return;
-  const [wx, wy] = win.getPosition();
-  drag = { px: x, py: y, wx, wy };
-});
-ipcMain.on('avatar:drag-move', (event, x, y) => {
-  if (!isOwn(event) || !drag || !isNum(x) || !isNum(y)) return;
-  win.setBounds({
-    x: Math.round(drag.wx + (x - drag.px)),
-    y: Math.round(drag.wy + (y - drag.py)),
-    width: config.WINDOW_WIDTH,
-    height: config.WINDOW_HEIGHT,
-  });
-});
-ipcMain.on('avatar:drag-end', (event) => {
-  if (!isOwn(event)) return;
-  drag = null;
-  savePosition();
-});
-ipcMain.on('avatar:show-menu', (event) => {
-  if (!isOwn(event)) return;
-  showMenu();
-});
-
-app.whenReady().then(() => {
-  console.log(`[avatar] 状態のフォルダ: ${config.STATE_DIR}`);
-  reader = createStateReader({
-    dir: config.STATE_DIR,
-    intervalMs: config.POLL_INTERVAL_MS,
-    doneToIdleMs: config.DONE_TO_IDLE_MS,
-    staleMs: config.STALE_MS,
-    onSnapshot: (snap) => {
-      lastSnapshot = snap;
-      if (win && !win.isDestroyed()) win.webContents.send('avatar:state', snap);
-    },
-  });
-  createWindow();
-  reader.start();
-});
-
-app.on('window-all-closed', () => {
+app.on('before-quit', () => {
+  quitting = true;
   if (reader) reader.stop();
-  app.quit();
 });
+app.on('window-all-closed', () => app.quit());

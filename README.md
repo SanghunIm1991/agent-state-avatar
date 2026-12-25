@@ -25,11 +25,11 @@ CLI の前に張り付いて使う人には向きません。たとえば、判�
 | done | 完了 |
 | failed | 失敗 |
 
-確かめている OS は Windows だけです。アプリとフックには自動テストがあります。実機で確かめた範囲と、まだ確かめていないことは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の冒頭にまとめています。今の版が表示するアバターは 1 体で、セッションが複数あるときは 1 つを選んで表示します。実行中の CLI ごとにアバターを出す版は、仕様をまとめた段階で、まだ作っていません（[docs/architecture_options.md](docs/architecture_options.md) の 7 節）。段階 2 以降（2D の動き・3D・音声・動作）は、これからの発展として考えている段階です（`docs/idea_origin.md`）。
+確かめている OS は Windows だけです。アプリとフックには自動テストがあります。実機で確かめた範囲と、まだ確かめていないことは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の冒頭にまとめています。動いている Claude Code ごとに、アバターが 1 体ずつ出ます。キャラクターは、ねこ・うさぎ・くま・ロボットの 4 体で、5 つめからは共通の黒子になります。段階 2 以降（2D の動き・3D・音声・動作）は、これからの発展として考えている段階です（`docs/idea_origin.md`）。
 
 ## 安全の方針
 
-- アプリが受け取るのは状態だけです。`hooks/avatar-state.sh` は、フックの入力の全体を受け取りますが、取り出すのは `session_id`（と、開始のときの `source`）だけです。応答を終えたときは、裏に残っている作業の種類にサブエージェントがあるかだけを調べ、その結果は顔の状態にだけ使います。状態のファイルに書くのは、セッションの ID・状態・時刻・再開の印の 4 つで、プロンプトやコマンドの中身は記録も出力もしません
+- アプリが受け取るのは状態だけです。`hooks/avatar-state.sh` は、フックの入力の全体を受け取りますが、取り出すのは `session_id`（と、開始のときの `source`）だけです。応答を終えたときは、裏に残っている作業の種類にサブエージェントがあるかだけを調べ、その結果は顔の状態にだけ使います。セッションを始めたときは、Claude Code が動いているかを確かめるために、そのプロセスの番号と開始時刻を調べます。ファイルに書くのは、セッションの ID・状態・時刻・再開の印と、プロセスの番号・開始時刻だけで、プロンプトやコマンドの中身は記録も出力もしません
 - clone しただけでスクリプトが動く設定は入れていません。共有の `.claude/settings.json` にフックは登録していません。手順を読んで、自分の `.claude/settings.local.json` に自分で登録します（[hooks/README.md](hooks/README.md)）
 
 ## 始め方
@@ -121,7 +121,8 @@ npm.cmd run start
 app/                  [使う人向け] Electron のアプリ
   main.js, preload.js   Electron の main プロセスと、画面への窓口
   src/                  設定、状態のファイルの読み取りと、状態の解釈
-  renderer/             画面（faces/ に状態ごとの顔の SVG）
+  renderer/             画面（faces/ にキャラクターと状態ごとの顔の SVG）
+  tools/                顔の SVG を作る生成スクリプト
   test/                 自動テスト
 hooks/                [使う人向け] Claude Code のフックから呼ぶスクリプトと登録の例
   avatar-state.sh       状態をファイルに書くスクリプト

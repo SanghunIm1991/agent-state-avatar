@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160">
+<!-- tools/gen-faces.js で作った、自作の図形だけの顔（外部の画像・フォントは使わない） -->
+<title>黒子: 失敗</title>
+<path d="M80 8 C40 10 26 46 26 82 C26 112 16 130 8 150 L152 150 C144 130 134 112 134 82 C134 46 120 10 80 8 Z" fill="#26262B" stroke="#8A8A94" stroke-width="3" stroke-linejoin="round"/>
+<path d="M42 50 Q80 40 118 50 L122 126 Q80 136 38 126 Z" fill="#E27A7A" stroke="#A32B2B" stroke-width="4" stroke-linejoin="round"/>
+<path d="M36 44 Q80 32 124 44" fill="none" stroke="#8A8A94" stroke-width="4" stroke-linecap="round"/>
+<path d="M49 68 L66 84 M66 68 L49 84 M94 68 L111 84 M111 68 L94 84" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/><path d="M66 118 Q80 107 94 118" fill="none" stroke="#3B1010" stroke-width="5" stroke-linecap="round"/>
+</svg>
