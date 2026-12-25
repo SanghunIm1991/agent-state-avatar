@@ -66,3 +66,9 @@ test('すべてのキャラクターと状態の絵がある', () => {
   for (const c of [...A.CHARACTERS, A.EXTRA]) for (const s of STATES) assert.ok(fs.existsSync(path.join(faces, c.id, `${s}.svg`)), `${c.id}/${s}`);
   assert.ok(fs.existsSync(path.join(faces, 'sleep.svg')));
 });
+test('すべてのキャラクターに、当たり判定の形がある', () => {
+  const css = fs.readFileSync(path.join(__dirname, '..', 'renderer', 'style.css'), 'utf8');
+  for (const id of [...A.CHARACTERS.map((c) => c.id), A.EXTRA.id, 'sleep']) {
+    assert.match(css, new RegExp(`#hit\\[data-character="${id}"\\] \\{\\s*clip-path:`), id);
+  }
+});

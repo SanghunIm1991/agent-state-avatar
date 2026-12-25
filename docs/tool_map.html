@@ -6,7 +6,7 @@
 <title>アバターを作る道具の地図</title>
 <meta name="description" content="Claude Code の状態で見た目が変わるアバターを作るのに、どの層でどの道具を使うかの地図。非公式の個人プロジェクトです。">
 <style>
-/* 構成: 帯 → 試せる層の地図（山場。押すと説明と公式サイト）→ トレードオフ（Electron と Tauri）→ まだ決めていないことの問い → 用語 → 注記
+/* 構成: 帯 → 試せる層の地図（山場。押すと説明と公式サイト）→ トレードオフ（Electron と Tauri）→ まだ決めていないこと（案内だけ） → 用語 → 注記
    色の意味（構成図 images/tool_map.svg の値。区分の色は、地図・凡例にだけ使う。飾りは中立の色）:
      青（実線）  --must   = 必ず使う（競合なし）
      琥珀（実線）--comp   = 競合する候補（未決）
@@ -327,13 +327,8 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
   </section>
 
   <section class="card" aria-labelledby="s-q">
-    <h2 id="s-q">まだ決めていないことの問い</h2>
-    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）・状態の受け渡し（試作ではファイル）・試作の段階 1 の作り（2026-12-13。<a href="architecture_options.md">architecture_options.md</a> の 6）は決まったので、道具と作りに関わるものでは、次の 3 つがまだ決まっていません。アバターの動きで決めていないことは、<a href="architecture_options.md">architecture_options.md</a> の 7 にあります。</p>
-    <div class="qs">
-      <div class="q"><h3>音声合成（段階 4）</h3></div>
-      <div class="q"><h3>非同期と同期の見直し</h3><p>フックを Claude Code と並行して動かすか、終わるのを待たせるか。試作で確かめる。</p></div>
-      <div class="q"><h3>承認の回答をアバターのアプリを通して行う案</h3><p>アプリがツールの実行を許可できる仕組みになるので、取り上げるときはセキュリティを重視して検討する。</p></div>
-    </div>
+    <h2 id="s-q">まだ決めていないこと</h2>
+    <p>まだ決めていないことは、<a href="architecture_options.md">architecture_options.md</a> の 6（作りに関わるもの）と 7（アバターの動きに関わるもの）にまとめています。</p>
   </section>
 
   <section class="card" aria-labelledby="s-g">
