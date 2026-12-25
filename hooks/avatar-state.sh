@@ -28,6 +28,9 @@ find_claude() {
     for (\$i = 0; \$i -lt 10 -and \$id; \$i++) {
       \$p = Get-CimInstance Win32_Process -Filter \"ProcessId=\$id\" -Property ProcessId,ParentProcessId,Name,CreationDate
       if (-not \$p) { break }
+      # 親が子より後に始まっていたら、親は終わっていて、番号が別のプロセスに使い回されている
+      if (\$prev -and \$p.CreationDate -gt \$prev) { break }
+      \$prev = \$p.CreationDate
       if (\$p.Name -eq 'claude.exe') { '{0} {1}' -f \$p.ProcessId, ([DateTimeOffset]\$p.CreationDate).ToUnixTimeMilliseconds(); break }
       \$id = \$p.ParentProcessId
     }" </dev/null | tr -d '\r'
@@ -97,7 +100,11 @@ main() {
   # プロセスを調べるのは約 1 秒かかるので、状態を書いた後に行う
   if [ "$arg" = start ]; then
     proc=$(find_claude)
-    printf '%s' "$proc" | grep -Eq '^[0-9]+ [0-9]+$' || return 0
+    if ! printf '%s' "$proc" | grep -Eq '^[0-9]+ [0-9]+$'; then
+      # 見つからないときは、再開する前の（終わったプロセスの）記録を消す。残すと、終わったものとして扱われる
+      rm -f "$dir/$id.proc"
+      return 0
+    fi
     tmp=$(mktemp "$dir/.$id.proc.tmp.XXXXXX") || return 0
     if printf '{"pid":%s,"process_started":%s,"session_started":%s}\n' "${proc% *}" "${proc#* }" "$now_ms" > "$tmp"; then
       mv -f "$tmp" "$dir/$id.proc" || rm -f "$tmp"

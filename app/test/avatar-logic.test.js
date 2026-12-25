@@ -45,6 +45,12 @@ test('置き場所: 覚えた位置が空いていれば使い、埋まってい
   assert.deepEqual(A.choosePosition({ x: 5, y: 6 }, [], area, 160), { x: 5, y: 6 });
   assert.deepEqual(A.choosePosition(null, [], area, 160), base);
   assert.deepEqual(A.choosePosition(base, [base], area, 160), { x: 248, y: 216 });
+  // 既定の位置から半分ほどずれているだけのときも、重ならない所へ
+  const near = { x: base.x - 90, y: base.y };
+  const p = A.choosePosition(null, [near], area, 160);
+  assert.ok(Math.abs(p.x - near.x) >= 160 || Math.abs(p.y - near.y) >= 160);
+  // 覚えた位置の少しの重なりは残す
+  assert.deepEqual(A.choosePosition(base, [near], area, 160), base);
   const placed = [];
   for (let i = 0; i < 6; i++) placed.push(A.choosePosition(null, placed, area, 160));
   assert.equal(new Set(placed.map((p) => `${p.x},${p.y}`)).size, 6);

@@ -9,13 +9,16 @@ const logic = require('./state-logic');
 
 const { JSON_FILE_RE, STARTED_FILE_RE, PROC_FILE_RE, TMP_FILE_RE } = logic;
 
-// isAlive(proc) -> boolean: proc は { pid, processStarted }。process-check.js のもの（テストでは差し替える）
+// checkProcess(proc): 'alive'・'dead'・'checking' を返す。process-check.js のもの（テストでは差し替える）
 function createStateReader({
-  dir, intervalMs, doneToIdleMs, staleMs, graceMs, deadCleanupMs, isAlive, onAvatars, now = Date.now,
+  dir, intervalMs, doneToIdleMs, staleMs, graceMs, deadCleanupMs, newSessionMs, checkProcess, onAvatars,
+  now = Date.now, logError = console.error,
 }) {
   let timer = null;
   let last = null;
   let busy = false;
+  let waiting = false; // 確認が済むまで出さずにいるものがあるか
+  let lastError = null;
 
   async function readText(file) {
     try {
@@ -52,6 +55,7 @@ function createStateReader({
     const startedMap = {};
     const procs = [];
     const own = new Set();
+    waiting = false;
     for (const { name } of files) {
       let m;
       if (TMP_FILE_RE.test(name)) {
@@ -75,7 +79,12 @@ function createStateReader({
       } else if ((m = PROC_FILE_RE.exec(name))) {
         const p = logic.parseProcText(text);
         if (p) {
-          procs.push({ sessionId: m[1], ...p, alive: isAlive(p) });
+          // 確認中のものは、始まったばかりなら動いているとみなす。古い記録は、番号が使い回されていることが
+          // あるので、確認が済むまで出さない（消しもしない）
+          const status = checkProcess(p);
+          const held = status === 'checking' && nowMs - p.sessionStarted >= newSessionMs;
+          if (held) waiting = true;
+          procs.push({ sessionId: m[1], ...p, alive: status !== 'dead' && !held, dead: status === 'dead' });
           own.add(name);
         }
       }
@@ -89,7 +98,7 @@ function createStateReader({
     const procIds = new Set(procs.map((p) => p.sessionId));
     const doomed = new Set();
     for (const p of procs) {
-      if (p.alive) continue;
+      if (!p.dead) continue;
       const mine = ['json', 'started', 'proc'].map((x) => `${p.sessionId}.${x}`).filter((n) => mtime.has(n));
       if (mine.every((n) => nowMs - mtime.get(n) >= deadCleanupMs)) mine.forEach((n) => doomed.add(n));
     }
@@ -118,11 +127,17 @@ function createStateReader({
     busy = true;
     try {
       const avatars = await readOnce();
+      if (last === null && waiting) return; // 起動の直後は、確認が済んでから初めて知らせる
       const key = JSON.stringify(avatars);
       if (key !== last) {
+        onAvatars(avatars); // 失敗したら last を変えず、次の読みでもう一度試す
         last = key;
-        onAvatars(avatars);
       }
+      lastError = null;
+    } catch (e) {
+      // 同じ失敗を 0.5 秒ごとに出し続けない
+      if (String(e) !== lastError) logError('[avatar] 画面を更新できませんでした:', e);
+      lastError = String(e);
     } finally {
       busy = false;
     }

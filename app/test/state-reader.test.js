@@ -8,7 +8,7 @@ const { createStateReader } = require('../src/state-reader');
 
 const HOUR = 3600 * 1000;
 const j = (id, state, time = 1) => JSON.stringify({ session_id: id, state, time, resumed: false });
-const pr = (pid, session = 5) => JSON.stringify({ pid, process_started: 1000, session_started: session });
+const pr = (pid, session = Date.now()) => JSON.stringify({ pid, process_started: 1000, session_started: session });
 
 // 一時フォルダに files を置き、ageMs だけ古くして、fn に渡す。終わったら消す
 async function withDir(files, fn) {
@@ -19,14 +19,18 @@ async function withDir(files, fn) {
     await fs.utimes(path.join(dir, name), t, t);
   };
   const got = [];
+  const ctl = { fail: false, checked: false, errors: 0 };
   const reader = createStateReader({
     dir, intervalMs: 1000, doneToIdleMs: 60000, staleMs: 12 * HOUR, graceMs: 5000, deadCleanupMs: 60000,
-    isAlive: ({ pid }) => pid < 100, // テストの約束: 100 以上は終わったプロセス
-    onAvatars: (a) => got.push(a),
+    newSessionMs: 60000,
+    // テストの約束: 100 以上は終わったプロセス、50 は確認中
+    checkProcess: ({ pid }) => (pid >= 100 ? 'dead' : pid === 50 && !ctl.checked ? 'checking' : 'alive'),
+    onAvatars: (a) => { if (ctl.fail) throw new Error('x'); got.push(a); },
+    logError: () => { ctl.errors++; },
   });
   try {
     for (const [name, body, age] of files) await put(name, body, age);
-    await fn({ reader, put, got, ls: async () => (await fs.readdir(dir)).sort() });
+    await fn({ reader, put, got, ctl, ls: async () => (await fs.readdir(dir)).sort() });
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
@@ -84,7 +88,7 @@ test('json が新しければ、古い started は消えない', () =>
 
 test('フォルダが無くてもエラーにならず、作られない', async () => {
   const dir = path.join(os.tmpdir(), 'avatar-reader-missing-' + process.pid);
-  const r = createStateReader({ dir, isAlive: () => true });
+  const r = createStateReader({ dir, checkProcess: () => 'alive' });
   assert.deepEqual(await r.readOnce(), []);
   await assert.rejects(fs.stat(dir));
 });
@@ -100,4 +104,28 @@ test('tick は最初と、変化があったときだけ知らせる', () =>
     await reader.tick();
     assert.equal(got.length, 2);
     assert.equal(got[1][0].state, 'tool');
+  }));
+
+test('確認中のもの: 始まったばかりなら出し、古い記録は確認が済むまで知らせず、消しもしない', () =>
+  withDir([['a.json', j('a', 'tool'), HOUR], ['a.proc', pr(50, Date.now() - HOUR), HOUR]], async ({ reader, put, got, ctl, ls }) => {
+    await reader.tick();
+    assert.deepEqual(got, []);
+    assert.deepEqual(await ls(), ['a.json', 'a.proc']);
+    ctl.checked = true;
+    await reader.tick();
+    assert.deepEqual(got.map(ids), [['a']]);
+    ctl.checked = false;
+    await put('a.proc', pr(50));
+    assert.deepEqual(ids(await reader.readOnce()), ['a']);
+  }));
+
+test('画面の更新に失敗したら、次の読みでもう一度試す。同じ失敗は 1 回だけ出す', () =>
+  withDir([], async ({ reader, got, ctl }) => {
+    ctl.fail = true;
+    await reader.tick();
+    await reader.tick();
+    assert.equal(ctl.errors, 1);
+    ctl.fail = false;
+    await reader.tick();
+    assert.deepEqual(got, [[]]);
   }));

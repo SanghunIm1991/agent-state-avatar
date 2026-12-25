@@ -135,18 +135,25 @@ function render(avatars) {
   for (const [k, item] of windows) {
     if (keys.has(k)) continue;
     windows.delete(k);
+    item.key = k;
     closing.push(item);
   }
-  for (const w of wanted) {
-    const item = windows.get(w.key);
-    if (!item) {
-      openWindow(w.key, w.view, w.info);
-      continue;
+  try {
+    for (const w of wanted) {
+      const item = windows.get(w.key);
+      if (!item) {
+        openWindow(w.key, w.view, w.info);
+        continue;
+      }
+      const changed = item.view.character !== w.view.character || item.view.state !== w.view.state;
+      item.view = w.view;
+      item.info = w.info;
+      if (changed) send(item);
     }
-    const changed = item.view.character !== w.view.character || item.view.state !== w.view.state;
-    item.view = w.view;
-    item.info = w.info;
-    if (changed) send(item);
+  } catch (e) {
+    // 開けなかったものは、受け口が次の読みでもう一度試す。それまで、閉じる予定のものを残す
+    closing.forEach((item) => windows.set(item.key, item));
+    throw e;
   }
   for (const item of closing) item.win.destroy();
 }
@@ -244,7 +251,8 @@ if (!app.requestSingleInstanceLock()) {
       staleMs: config.STALE_MS,
       graceMs: config.NO_PROC_GRACE_MS,
       deadCleanupMs: config.DEAD_CLEANUP_MS,
-      isAlive: checker.isAlive,
+      newSessionMs: config.NEW_SESSION_MS,
+      checkProcess: checker.check,
       onAvatars: render,
     });
     reader.start();

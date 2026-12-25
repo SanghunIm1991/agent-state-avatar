@@ -15,9 +15,12 @@ const open = [];
 let zeroMoments = 0;
 let quits = 0;
 let menu = null;
+let failOpen = false;
+let locked = true;
 class FakeWindow extends EventEmitter {
   constructor(o) {
     super();
+    if (failOpen) throw new Error('open');
     Object.assign(this, { o, pos: [o.x, o.y], dead: false, sent: [] });
     this.webContents = Object.assign(new EventEmitter(), { setWindowOpenHandler() {}, send: (_c, v) => this.sent.push(v) });
     open.push(this);
@@ -34,7 +37,7 @@ class FakeWindow extends EventEmitter {
 const area = { x: 0, y: 0, width: 1920, height: 1040 };
 const ipcMain = new EventEmitter();
 const app = Object.assign(new EventEmitter(), {
-  getPath: () => root, requestSingleInstanceLock: () => true, whenReady: () => Promise.resolve(), quit: () => { quits++; },
+  getPath: () => root, requestSingleInstanceLock: () => locked, whenReady: () => Promise.resolve(), quit: () => { quits++; },
 });
 const electron = {
   app, ipcMain, BrowserWindow: FakeWindow,
@@ -49,7 +52,7 @@ Module._load = function (id, ...rest) {
   return load.call(this, id, ...rest);
 };
 require('../main.js');
-Module._load = load;
+const firstRender = () => render;
 
 const av = (n, state = 'tool', sessionId = `s${n}`) => ({ key: `p${n}`, sessionId, state, startedAt: n });
 const looks = () => open.map((w) => w.view.character);
@@ -104,6 +107,38 @@ test('同じセッションの key が変わっても、ウィンドウを作り
   assert.equal(open.length, 1);
   assert.equal(open[0], w);
   assert.equal(w.view.state, 'done');
+});
+test('保存した位置が画面の外なら、既定の位置に出す', () => {
+  render([av(20)]);
+  from(open[0], 'avatar:drag-start', 0, 0);
+  from(open[0], 'avatar:drag-move', 9000, 0);
+  from(open[0], 'avatar:drag-end');
+  render([]);
+  render([av(21)]);
+  assert.deepEqual(open[0].pos, [1920 - 160 - 24, 1040 - 160 - 24]);
+});
+test('ウィンドウを開けなかったら、前のものを残し、次に開ければ替わる', () => {
+  render([av(30)]);
+  failOpen = true;
+  assert.throws(() => render([av(31)]));
+  assert.equal(open.length, 1);
+  failOpen = false;
+  render([av(31)]);
+  assert.equal(open.length, 1);
+  assert.equal(open[0].view.state, 'tool');
+  assert.equal(zeroMoments, 0);
+});
+test('2 つめの起動は、何も開かずに終わる', async () => {
+  const [n, q, r] = [open.length, quits, render];
+  locked = false;
+  delete require.cache[require.resolve('../main.js')];
+  require('../main.js');
+  await new Promise((res) => setImmediate(res));
+  assert.equal(open.length, n);
+  assert.equal(quits, q + 1);
+  assert.equal(firstRender(), r);
+  quits = q;
+  Module._load = load;
 });
 test('知らない送り主の連絡は無視し、利用者がウィンドウを閉じたら終わる', () => {
   menu = null;

@@ -35,31 +35,33 @@ function queryStart(pid) {
   });
 }
 
+// check(proc) は 'alive'（動いている）・'dead'（終わった）・'checking'（番号は使われているが、確認中）を返す
 function createProcessChecker({ inUse = pidInUse, query = queryStart } = {}) {
-  const known = new Map(); // "番号-開始時刻" -> 'ok' | 'dead' | 'pending'
+  const known = new Map(); // "番号-開始時刻" -> 'alive' | 'dead' | 'checking'
+  let queue = Promise.resolve(); // 調べるのは 1 つずつ（PowerShell をまとめて起動しないため）
 
-  function isAlive({ pid, processStarted }) {
+  function check({ pid, processStarted }) {
     const key = `${pid}-${processStarted}`;
-    if (known.get(key) === 'dead') return false;
+    if (known.get(key) === 'dead') return 'dead';
     if (!inUse(pid)) {
       known.set(key, 'dead'); // 一度終わったプロセスは戻らない
-      return false;
+      return 'dead';
     }
     if (!known.has(key)) {
-      known.set(key, 'pending');
-      query(pid).then(
+      known.set(key, 'checking');
+      queue = queue.then(() => query(pid)).then(
         (start) => {
-          if (known.get(key) !== 'pending') return;
-          known.set(key, start != null && Math.abs(start - processStarted) <= START_TOLERANCE_MS ? 'ok' : 'dead');
+          if (known.get(key) !== 'checking') return;
+          known.set(key, start != null && Math.abs(start - processStarted) <= START_TOLERANCE_MS ? 'alive' : 'dead');
         },
         () => {
-          if (known.get(key) === 'pending') known.set(key, 'ok'); // 調べられないときは、番号だけで判断する
+          if (known.get(key) === 'checking') known.set(key, 'alive'); // 調べられないときは、番号だけで判断する
         }
       );
     }
-    return true;
+    return known.get(key);
   }
-  return { isAlive };
+  return { check };
 }
 
 module.exports = { createProcessChecker, pidInUse, queryStart };

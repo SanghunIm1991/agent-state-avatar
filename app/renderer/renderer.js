@@ -13,12 +13,14 @@ const hit = document.getElementById('hit');
 window.avatar.onView((view) => {
   if (!view) return;
   if (view.character === 'sleep') {
+    hit.dataset.character = 'sleep';
     face.src = 'faces/sleep.svg';
     face.alt = '動いている Claude Code はありません';
     return;
   }
   const state = Object.prototype.hasOwnProperty.call(FACES, view.state) ? view.state : 'idle';
   const character = CHARACTERS.includes(view.character) ? view.character : 'kuroko';
+  hit.dataset.character = character;
   face.src = `faces/${character}/${state}.svg`;
   face.alt = FACES[state];
 });

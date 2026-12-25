@@ -50,15 +50,17 @@ function swapCharacter(map, key, character) {
   return changed;
 }
 
-// 置き場所: 覚えた位置（saved。無ければ null）が空いていればそこ、だめなら右下から左へ、次に上の段へ探す
+// 置き場所: 覚えた位置（saved。無ければ null）に出す。そこがほかのアバターと半分以上重なるときと、
+// 覚えた位置が無いときは、右下から左へ、次に上の段へ、まったく重ならない所を探す
+// （覚えた位置の少しの重なりは、利用者が近づけて置いたものとして残す）
 function choosePosition(saved, occupied, area, size, gap = 8) {
-  const free = (p) => occupied.every((o) => Math.abs(o.x - p.x) >= size / 2 || Math.abs(o.y - p.y) >= size / 2);
-  if (saved && free(saved)) return { x: saved.x, y: saved.y };
+  const free = (p, apart) => occupied.every((o) => Math.abs(o.x - p.x) >= apart || Math.abs(o.y - p.y) >= apart);
+  if (saved && free(saved, size / 2)) return { x: saved.x, y: saved.y };
   const right = area.x + area.width - size - 24;
   const bottom = area.y + area.height - size - 24;
   for (let y = bottom; y >= area.y; y -= size + gap) {
     for (let x = right; x >= area.x; x -= size + gap) {
-      if (free({ x, y })) return { x, y };
+      if (free({ x, y }, size)) return { x, y };
     }
   }
   return { x: right, y: bottom };

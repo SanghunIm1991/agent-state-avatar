@@ -18,10 +18,28 @@ html, body {
   top: 0;
   width: 160px;
   height: 160px;
-  /* 当たり判定だけを円（半径 72）に絞る。絵は切り取らない */
+  /* 当たり判定だけを、下のキャラクターごとの形に絞る。絵は切り取らない。形は tools/gen-faces.js の絵に合わせる */
   clip-path: circle(72px at 50% 50%);
   cursor: grab;
 }
 #hit:active {
   cursor: grabbing;
+}
+#hit[data-character="neko"] {
+  clip-path: path("M30 10 L74 36 L86 36 L130 10 L133 66 Q143 80 142 94 Q136 148 80 148 Q24 148 18 94 Q17 80 27 66 Z M154 134 A20 20 0 1 1 114 134 A20 20 0 1 1 154 134 Z");
+}
+#hit[data-character="usagi"] {
+  clip-path: path("M36 4 L72 2 L77 58 L83 58 L88 2 L124 4 L121 76 Q137 90 137 106 Q134 155 80 155 Q26 155 23 106 Q23 90 39 76 Z M154 134 A20 20 0 1 1 114 134 A20 20 0 1 1 154 134 Z");
+}
+#hit[data-character="kuma"] {
+  clip-path: path("M56 42 A22 22 0 1 1 12 42 A22 22 0 1 1 56 42 Z M148 42 A22 22 0 1 1 104 42 A22 22 0 1 1 148 42 Z M142 90 A62 62 0 1 1 18 90 A62 62 0 1 1 142 90 Z M154 134 A20 20 0 1 1 114 134 A20 20 0 1 1 154 134 Z");
+}
+#hit[data-character="robo"] {
+  clip-path: path("M36 34 L70 34 L70 3 L90 3 L90 34 L124 34 Q138 36 138 50 L138 72 L152 72 L152 110 L138 110 L138 132 Q136 146 124 146 L36 146 Q22 144 22 132 L22 110 L8 110 L8 72 L22 72 L22 50 Q24 34 36 34 Z M154 134 A20 20 0 1 1 114 134 A20 20 0 1 1 154 134 Z");
+}
+#hit[data-character="kuroko"] {
+  clip-path: path("M80 6 C121 8 136 46 136 82 C136 112 146 130 155 152 L5 152 C14 130 24 112 24 82 C24 46 39 8 80 6 Z M154 134 A20 20 0 1 1 114 134 A20 20 0 1 1 154 134 Z");
+}
+#hit[data-character="sleep"] {
+  clip-path: circle(58px at 76px 90px);
 }

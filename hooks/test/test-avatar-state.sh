@@ -80,6 +80,11 @@ check "proc: 無いか、決まった形の 1 行" $([ ! -e "$P" ] || grep -Eq '
 check "proc: start 以外では作らない" $([ ! -e "$D/r3.proc" ] && echo 0 || echo 1)
 [ -e "$P" ] && echo "（claude.exe が見つかり、.proc の形を確かめた）" || echo "（claude.exe の外で実行したので、.proc は書かれなかった）"
 
+# プロセスが見つからない再開では、前の記録を消す（SYSTEMROOT を空にすると、必ず見つからない）
+echo '{"pid":1,"process_started":1,"session_started":1}' > "$D/r5.proc"
+OUT=$(printf '%s' '{"session_id":"r5","source":"resume"}' | SYSTEMROOT= bash "$SCRIPT" start 2>&1)
+check "proc: 見つからなければ、前の記録を消す" $([ ! -e "$D/r5.proc" ] && [ -f "$D/r5.json" ] && [ -z "$OUT" ] && echo 0 || echo 1)
+
 # 会話の圧縮では、今の状態を変えない
 run tool '{"session_id":"k1"}'
 run start '{"session_id":"k1","source":"compact"}'

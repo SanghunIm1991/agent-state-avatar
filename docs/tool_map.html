@@ -328,7 +328,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
 
   <section class="card" aria-labelledby="s-q">
     <h2 id="s-q">まだ決めていないことの問い</h2>
-    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）・状態の受け渡し（試作ではファイル）・試作の段階 1 の作り（2026-12-13。<a href="architecture_options.md">architecture_options.md</a> の 6）は決まったので、次の 3 つがまだ決まっていません。</p>
+    <p>これから決めることの一覧です（件数で何かを判定するものではありません）。ウィンドウを作る仕組み（Electron）・状態の受け渡し（試作ではファイル）・試作の段階 1 の作り（2026-12-13。<a href="architecture_options.md">architecture_options.md</a> の 6）は決まったので、道具と作りに関わるものでは、次の 3 つがまだ決まっていません。アバターの動きで決めていないことは、<a href="architecture_options.md">architecture_options.md</a> の 7 にあります。</p>
     <div class="qs">
       <div class="q"><h3>音声合成（段階 4）</h3></div>
       <div class="q"><h3>非同期と同期の見直し</h3><p>フックを Claude Code と並行して動かすか、終わるのを待たせるか。試作で確かめる。</p></div>
@@ -341,7 +341,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     <p class="sub">資料に説明があるものだけを載せています。</p>
     <div>
       <details><summary>フック（hooks）</summary><p>セッションの途中の決まった場面（ツールを呼ぶ前、Claude が応答を終えたときなど）で、自動的に動く処理を登録する仕組み。シェルのコマンド・HTTP の宛先・LLM への質問などを指定でき、場面の情報を JSON で受け取る。</p></details>
-      <details><summary>セッション</summary><p>Claude Code の 1 回の起動。</p></details>
+      <details><summary>セッション</summary><p>Claude Code の 1 続きの会話。1 回の起動の間に、/clear などで替わることがある。</p></details>
       <details><summary>webview</summary><p>Web の表示部品。Tauri は OS 標準の webview を使う。</p></details>
       <details><summary>Chromium</summary><p>ブラウザの中核。Electron は Chromium と Node.js を同梱する。</p></details>
       <details><summary>main プロセス（Electron）</summary><p>Node.js の環境で動き、Node.js の API をすべて使える。</p></details>
@@ -372,7 +372,7 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     '競合なし。','https://code.claude.com/docs/en/overview')],
   hooks:['Claude Code のフック（hooks）',T(L2,'must',KM,
     'セッションの途中の決まった場面（ツールを呼ぶ前、Claude が応答を終えたときなど）で、自動的に動く処理を登録する仕組み。シェルのコマンド・HTTP の宛先・LLM への質問などを指定でき、場面の情報を JSON で受け取る。出典 [G1]',
-    '状態の変化を検知する入口。イベントごとにスクリプトを動かし、状態だけを書き出す。プロンプトやコマンドの中身は取り出さず、記録も送信もしない作りにする（調査①の 1-2・1-6）。',
+    '状態の変化を検知する入口。イベントごとにスクリプトを動かし、状態と、動いているかの確認に要るプロセスの番号・開始時刻だけを書き出す。プロンプトやコマンドの中身は取り出さず、記録も送信もしない作りにする（調査①の 1-2・1-6）。',
     '競合なし。入力にはプロンプト・コマンド・パスなどの中身が含まれうる（調査①の 1-2）。フックはユーザーの全権限でコマンドを実行するので、公式は設定前の確認を求めている（調査①の 1-6）。イベント数は 35、状態との対応は調査①の 1-1・1-3。細部は実装の前に原文で再確認する（調査①の冒頭）。',
     'https://code.claude.com/docs/en/hooks')],
   powershell:['PowerShell',T(L3,'drop',KX3,
@@ -396,8 +396,8 @@ footer .wrap{padding-block:20px 40px;font-size:13px;color:var(--sub);border-top:
     '(1) では PowerShell・bash・Node.js と競合したが、bash に決めたので採らなかった（docs/architecture_options.md の 6）。(2) では、tkinter は Python 標準、PySide6 は Qt のライセンスの確認が要る（調査③の 3-3）。基盤は Electron に決めたので、(2) の用途では使わない。',
     'https://www.python.org/about/')],
   file:['セッションごとのファイル',T(L4,'dec','決定済み（試作ではファイル）',
-    'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 回の起動）ごとに別のファイルにする。',
-    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻・再開の印だけ（開始の印は別のファイル。docs/architecture_options.md の 6）。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。置き場所は、一時フォルダの下の専用のフォルダ（例: /tmp/agent-state-avatar/）。読む方法は、一定の間隔で読む（読む処理は受け口の 1 か所にまとめる）。2026-12-13 に決めた（docs/architecture_options.md の 6）。',
+    'フックのスクリプトが、状態を小さなファイルに書き、アバターのアプリがそれを読む方法。セッション（Claude Code の 1 続きの会話）ごとに別のファイルにする。',
+    '決定済み。手元の HTTP と比べ直したうえで、試作ではファイルを使うことにした。更新の速さと読みに行く手間は、試作で確かめる（docs/qa_log.md）。書く中身は session_id・状態・時刻・再開の印だけ（開始の印と、プロセスの番号・開始時刻は、それぞれ別のファイル。docs/architecture_options.md の 6）。一時ファイルに書いてから置き換える（docs/architecture_options.md の 1・2）。置き場所は、一時フォルダの下の専用のフォルダ（例: /tmp/agent-state-avatar/）。読む方法は、一定の間隔で読む（読む処理は受け口の 1 か所にまとめる）。2026-12-13 に決めた（docs/architecture_options.md の 6）。',
     '先行例は調査④の [69][70][71][73]。読む方法は、ファイルの変更の通知か、一定の間隔で読むかを比べ、一定の間隔で読むに決めた（調査の 5-2）。Windows の Node.js の fs.watch には注意がある（調査の 5-2）。',null)],
   http:['手元の HTTP',T(L4,'drop','採らなかった（試作では。受け口で差し替えられる）',
     'フックのスクリプトが、同じパソコン内の HTTP の宛先（127.0.0.1）へ状態を送り、アプリが受け取る方法。',

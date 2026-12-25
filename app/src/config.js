@@ -16,6 +16,9 @@ module.exports = {
   // 仮（根拠なし）2026-12-25 決定。docs/provisional_values.md を参照
   DEAD_CLEANUP_MS: 60000,
 
+  // 仮（根拠なし）2026-12-25 決定。docs/provisional_values.md を参照
+  NEW_SESSION_MS: 60000,
+
   // フックが書くフォルダ（フックの AGENT_AVATAR_STATE_DIR と同じ場所）。
   // AGENT_AVATAR_STATE_DIR には、このアバター専用のフォルダを指す（ホームや作業フォルダなど、
   // ほかのファイルがあるフォルダを指さない）。アプリは、古い状態のファイルをこのフォルダから消すため。
