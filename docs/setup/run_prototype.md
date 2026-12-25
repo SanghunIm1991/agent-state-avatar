@@ -361,7 +361,7 @@ local/ に hello.txt というファイルを作ってください
 
 読み方: 承認を求める画面が出なかったときは、手元の許可の設定で、その操作が既に許されているか、承認を自動で済ませるモードになっています。通常のモードに切り替える（入力の欄で Shift+Tab を押すたびに、モードが替わります）か、別の操作（許可の一覧に無いコマンドの実行など）で試します。
 
-承認したあとも、ツールが終わるまでは黄色のまま残る見込みです。承認したことを知らせるフックを登録していないためです（コードからの想定で、確かめていません）。黄色になる前に返答したときは、黄色が遅れて出て、次のツールや次の入力まで残ることがあります。このアプリは、CLI から目を離している使い方を想定しているので、この場合の対策は入れていません。
+承認したあとも、ツールが終わるまでは黄色のまま残る見込みです。承認したことを知らせるフックを登録していないためです（コードからの想定で、確かめていません）。黄色になる前に返答したときは、黄色が遅れて出て、次のツールや次の入力まで残ることがあります。（使っていて黄色のまま止まったことからの推定で、原因は確かめていません）このアプリは、CLI から目を離している使い方を想定しているので、この場合の対策は入れていません。
 
 拒否したときの顔は、この章では確かめていません。拒否が中断として扱われると、応答の終わりのフック（Stop）の代わりに Interrupt が起きる [1] ので、待機に戻る見込みです。
 
@@ -589,10 +589,14 @@ $script = "$($PWD.Path.Replace('\', '/'))/hooks/avatar-state.sh"
 $json = (Get-Content hooks\settings.local.example.json -Raw -Encoding UTF8).Replace('$CLAUDE_PROJECT_DIR/hooks/avatar-state.sh', $script)
 ```
 
-ここからは、**フックを登録したリポジトリごとに**繰り返します。登録した場所の一覧はどこにも残らないので、自分で登録したリポジトリを思い出して行います。clone したフォルダに登録したときは、そこも含めます。移動して、バックアップを取ります。同じ名前のファイルが既にあるときは、上書きしないよう別の名前にします。
+ここからは、**フックを登録したリポジトリごとに**繰り返します。登録した場所の一覧はどこにも残らないので、自分で登録したリポジトリを思い出して行います。clone したフォルダに登録したときは、そこも含めます。移動して、バックアップを取ります。`Test-Path` が `True` なら同じ名前のファイルが既にあるので、上書きしないよう、前のバックアップを別の名前に変えてから取ります。
 
 ```powershell
 cd <フックを登録したリポジトリの場所>
+```
+
+```powershell
+Test-Path $HOME\<リポジトリの名前>.settings.local.json.update.bak
 ```
 
 ```powershell
@@ -602,6 +606,7 @@ Copy-Item .claude\settings.local.json $HOME\<リポジトリの名前>.settings.
 設定を読み、`avatar-state.sh` を呼ぶ古い登録だけを外して、新しい登録を足します。許可の一覧や、自分で足したほかのフックは残します。このまとまりは、全部を一度に貼って実行します。まだファイルは変わりません。
 
 ```powershell
+$settings = $null
 $settings = Get-Content .claude\settings.local.json -Raw -Encoding UTF8 | ConvertFrom-Json
 if (-not $settings.hooks) { $settings | Add-Member -Force -NotePropertyName hooks -NotePropertyValue ([pscustomobject]@{}) }
 $new = ($json | ConvertFrom-Json).hooks
@@ -621,7 +626,7 @@ foreach ($event_name in $events) {
 赤い文字のエラーが出たら、次へ進まずに止めます。出なければ、書き戻します。
 
 ```powershell
-[IO.File]::WriteAllText("$PWD\.claude\settings.local.json", ($settings | ConvertTo-Json -Depth 20))
+if ($settings) { [IO.File]::WriteAllText("$PWD\.claude\settings.local.json", ($settings | ConvertTo-Json -Depth 20)) }
 ```
 
 書いた登録を表示させます。
@@ -640,7 +645,13 @@ bash "<clone した場所>/hooks/avatar-state.sh" start
 bash "<clone した場所>/hooks/avatar-state.sh" end
 ```
 
-読み方: 行の数が例と同じで（`thinking` は 3 つのイベントで使うので、3 行あります）、どの行のパスも clone した場所の絶対パスになっていれば、入れ替えられています。clone したフォルダの登録も、`$CLAUDE_PROJECT_DIR` から絶対パスの形に変わりますが、呼ぶスクリプトは同じです。違うときは、バックアップを `.claude\settings.local.json` に写して元に戻します。
+読み方: 行の数が例と同じで（`thinking` は 3 つのイベントで使うので、3 行あります）、どの行のパスも clone した場所の絶対パスになっていれば、入れ替えられています。clone したフォルダの登録も、`$CLAUDE_PROJECT_DIR` から絶対パスの形に変わりますが、呼ぶスクリプトは同じです。「うまくいかないとき」の手順でパスを Git Bash の形（`/d/work/...`）に直していたときは、入れ替えた後に、もう一度同じ形に直します。
+
+違うときは、次で元に戻します。
+
+```powershell
+Copy-Item $HOME\<リポジトリの名前>.settings.local.json.update.bak .claude\settings.local.json
+```
 
 ### 8-3. 起動し直して確かめる
 

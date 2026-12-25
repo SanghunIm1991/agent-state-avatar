@@ -42,6 +42,8 @@ CLI の前に張り付いて使う人には向きません。たとえば、判�
 2. このリポジトリを clone します。GitHub のこのリポジトリのページで「Code」ボタンを押すと出る URL をコピーし、`git clone <コピーした URL>` を実行します
 3. [docs/setup/run_prototype.md](docs/setup/run_prototype.md): 段階 1 の試作を動かす（Windows）。ほかのリポジトリでの Claude Code の状態も顔に出したいときは、6 節まで終えてから、7 節の手順で登録します（登録の例の JSON を写すだけでは動きません）
 
+新しい版に更新するときは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の 8 節の手順で、フックの登録も入れ替えます。
+
 手順書は、どちらも下書きの章で、のちに、作り方を順に学べる手順書（教科書）の本文へまとめる予定です。
 
 ### 動かなくなったとき: 動作を確かめた版に戻す
@@ -64,8 +66,6 @@ CLI の前に張り付いて使う人には向きません。たとえば、判�
    npm.cmd ci
    npm.cmd run start
    ```
-
-新しい版に更新するときは、[docs/setup/run_prototype.md](docs/setup/run_prototype.md) の 8 節の手順で、フックの登録も入れ替えます。
 
 最新の版に戻すときは、アプリを閉じ、clone したフォルダで次を実行します。
 
